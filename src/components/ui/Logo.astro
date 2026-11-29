@@ -1,0 +1,38 @@
+---
+interface Props {
+  class?: string;
+  markOnly?: boolean;
+  title?: string;
+}
+
+const { class: className = '', markOnly = false, title = 'O Meu Faz-Tudo' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={markOnly ? '0 0 48 48' : '0 0 300 52'}
+  class={className}
+  role="img"
+  aria-label={title}
+>
+  <title>{title}</title>
+  <g fill="none" stroke="#F5B800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 22 22 8l16 14v22H6V22Z" />
+    <path d="M15 39 27 27M17 27l12 12" />
+    <circle cx="27" cy="27" r="1.6" fill="#F5B800" stroke="none" />
+    <path d="M14 32h-4v-5" />
+  </g>
+  {!markOnly && (
+    <text
+      x="54"
+      y="34"
+      fill="#FFFFFF"
+      font-family="Oswald Variable, Arial Narrow, sans-serif"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="1.1"
+    >
+      O MEU <tspan fill="#F5B800">FAZ-TUDO</tspan>
+    </text>
+  )}
+</svg>

@@ -1,0 +1,28 @@
+---
+interface Props {
+  tone?: 'gold' | 'silver' | 'wa';
+  icon?: string;
+  class?: string;
+}
+
+import Icon from './Icon.astro';
+
+const { tone = 'gold', icon, class: className = '' } = Astro.props;
+
+const tones = {
+  gold: 'border-gold-500/30 bg-gold-500/10 text-gold-300',
+  silver: 'border-white/10 bg-white/5 text-silver-300',
+  wa: 'border-wa-500/30 bg-wa-500/10 text-wa-500',
+};
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]',
+    tones[tone],
+    className,
+  ]}
+>
+  {icon && <Icon name={icon} size={14} />}
+  <slot />
+</span>

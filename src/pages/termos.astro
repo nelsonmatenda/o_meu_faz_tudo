@@ -1,0 +1,118 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import Prose from '@/components/ui/Prose.astro';
+import { site } from '@/data/site';
+
+const breadcrumbs = [
+  { label: 'Início', href: '/' },
+  { label: 'Termos e Condições', href: '/termos/' },
+];
+---
+
+<PageLayout
+  title="Termos e Condições | O Meu Faz-Tudo"
+  heading="Termos e Condições"
+  description="Condições gerais de prestação de serviços de manutenção e reparação: orçamentos, agendamento, execução, pagamento e garantia."
+  eyebrow="Informação legal"
+  pathname="/termos/"
+  breadcrumbs={breadcrumbs}
+  ogImage="/og/home.jpg"
+>
+  <section class="section bg-ink-950">
+    <div class="wrap max-w-3xl">
+      <p class="text-xs uppercase tracking-[0.16em] text-silver-500">
+        Última atualização: novembro de 2026
+      </p>
+
+      <Prose class="mt-6">
+        <h2>1. Objeto</h2>
+        <p>
+          Os presentes termos regulam a prestação de serviços de manutenção, reparação e instalação
+          em imóveis, prestados por <strong>{site.legalName}</strong> na região de Aveiro e
+          concelhos limítrofes.
+        </p>
+
+        <h2>2. Pedido de orçamento</h2>
+        <p>
+          O pedido de orçamento é gratuito e não vinculativo. A informação enviada através do
+          formulário ou por WhatsApp é utilizada para avaliar a situação e preparar uma proposta.
+        </p>
+        <p>
+          Sempre que a avaliação à distância não permita determinar o âmbito do trabalho, pode ser
+          necessária uma visita técnica. Qualquer custo associado a essa visita é comunicado e
+          autorizado previamente.
+        </p>
+
+        <h2>3. Orçamento e aceitação</h2>
+        <p>
+          O orçamento apresentado tem validade de <strong>30 dias</strong>, salvo indicação em
+          contrário, e discrimina, sempre que possível, mão de obra e materiais. A execução do
+          serviço depende da aceitação expressa do orçamento pelo cliente.
+        </p>
+        <p>
+          Trabalhos adicionais que se revelem necessários durante a intervenção só são executados
+          após informação e autorização do cliente.
+        </p>
+
+        <h2>4. Agendamento e execução</h2>
+        <p>
+          As datas e janelas horárias são acordadas entre as partes. Imprevistos técnicos, condições
+          de acesso ao local ou indisponibilidade de materiais podem obrigar a reagendamento, que
+          será comunicado com a maior brevidade.
+        </p>
+        <p>
+          O cliente deve garantir condições de acesso ao imóvel e às zonas de intervenção, bem como
+          informar sobre a existência de instalações de gás, amianto ou outras condições especiais.
+        </p>
+
+        <h2>5. Preços e pagamento</h2>
+        <p>
+          Os preços incluem os impostos legalmente aplicáveis. O pagamento é efetuado após a
+          conclusão da intervenção, salvo acordo diferente estabelecido por escrito. Em trabalhos de
+          maior dimensão pode ser acordado um adiantamento para aquisição de materiais.
+        </p>
+        <p>
+          Todos os serviços são faturados, com discriminação do trabalho realizado e dos materiais
+          aplicados.
+        </p>
+
+        <h2>6. Garantia</h2>
+        <p>
+          A mão de obra é garantida por <strong>90 dias</strong> a contar da data de conclusão,
+          relativamente a defeitos diretamente imputáveis à execução. Os materiais e equipamentos
+          fornecidos beneficiam da garantia legal do fabricante.
+        </p>
+        <p>
+          A garantia não abrange utilizações indevidas, intervenções de terceiros, desgaste natural
+          ou danos causados por factores externos.
+        </p>
+
+        <h2>7. Cancelamentos</h2>
+        <p>
+          O cliente pode cancelar ou reagendar a intervenção sem custos até <strong>24 horas</strong>
+          antes da data agendada. Cancelamentos posteriores podem implicar o pagamento de materiais
+          já adquiridos ou de deslocação efetuada.
+        </p>
+
+        <h2>8. Responsabilidade</h2>
+        <p>
+          A responsabilidade por danos está limitada ao valor do serviço prestado, salvo dolo ou
+          negligência grave. Não nos responsabilizamos por defeitos pré-existentes em instalações
+          que não tenham sido objeto de intervenção.
+        </p>
+
+        <h2>9. Reclamações e lei aplicável</h2>
+        <p>
+          Qualquer reclamação deve ser comunicada para o contacto
+          <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>, para que possamos analisar e
+          resolver a situação. Em caso de litígio de consumo, o consumidor pode recorrer a uma
+          entidade de resolução alternativa de litígios.
+        </p>
+        <p>
+          Aos presentes termos aplica-se a lei portuguesa, designadamente o regime jurídico da
+          prestação de serviços e a legislação de defesa do consumidor.
+        </p>
+      </Prose>
+    </div>
+  </section>
+</PageLayout>

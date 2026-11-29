@@ -1,0 +1,74 @@
+---
+import { services } from '@/data/services';
+import { generalWhatsApp } from '@/lib/whatsapp';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<section class:list={['section bg-ink-950', compact && 'pt-0']}>
+  <div class="wrap">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <SectionHeading
+        eyebrow="Serviços"
+        title="Uma equipa para os problemas"
+        accent="do dia a dia"
+        description="Da fuga de água à montagem de mobiliário, tratamos de reparações e instalações com o mesmo rigor. Escolha o serviço e peça o seu orçamento."
+      />
+      <a href="/servicos/" class="btn btn-ghost shrink-0" data-cta="servicos-ver-todos">
+        Ver todos os serviços
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((service) => (
+        <a
+          href={`/servicos/${service.slug}/`}
+          class="group card flex flex-col p-6 transition duration-200 hover:-translate-y-1 hover:border-gold-500/35 hover:bg-ink-800"
+        >
+          <div class="flex items-start justify-between gap-4">
+            <IconBadge icon={service.icon} />
+            <Icon
+              name="arrow-right"
+              size={18}
+              class="mt-2 text-white/20 transition group-hover:translate-x-1 group-hover:text-gold-400"
+            />
+          </div>
+          <h3 class="mt-5 text-h3 text-white">{service.titulo}</h3>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-silver-400">{service.resumo}</p>
+          <span class="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">
+            Ver serviço
+          </span>
+        </a>
+      ))}
+
+      <a
+        href={generalWhatsApp}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group flex flex-col justify-between rounded-[var(--radius-card)] border border-gold-500/25 bg-gold-500/[0.06] p-6 transition hover:border-gold-500/50 hover:bg-gold-500/10"
+      >
+        <div>
+          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-gold-500 text-ink-950">
+            <Icon name="whatsapp" size={24} />
+          </span>
+          <h3 class="mt-5 text-h3 text-white">Não encontra o que procura?</h3>
+          <p class="mt-3 text-sm leading-relaxed text-silver-400">
+            Descreva-nos a situação. Avaliamos o trabalho e indicamos a melhor solução.
+          </p>
+        </div>
+        <span class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-300">
+          Falar connosco
+          <Icon name="arrow-right" size={16} />
+        </span>
+      </a>
+    </div>
+  </div>
+</section>

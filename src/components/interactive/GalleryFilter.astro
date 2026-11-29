@@ -1,0 +1,46 @@
+---
+import { categoriasFiltro } from '@/data/categories';
+
+const filters = categoriasFiltro;
+---
+
+<div data-gallery>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar trabalhos por categoria">
+    {filters.map((filter) => (
+      <button
+        type="button"
+        data-filter={filter.value}
+        aria-pressed={filter.value === 'todos' ? 'true' : 'false'}
+        class="rounded-full border border-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-silver-400 transition hover:border-gold-500/40 hover:text-gold-300 aria-pressed:border-gold-500/60 aria-pressed:bg-gold-500/10 aria-pressed:text-gold-300"
+      >
+        {filter.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="mt-8">
+    <slot />
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const buttons = gallery.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const items = gallery.querySelectorAll<HTMLElement>('[data-gallery-item]');
+
+    const apply = (filter: string) => {
+      buttons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+      });
+      items.forEach((item) => {
+        item.hidden = filter !== 'todos' && item.dataset.category !== filter;
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => apply(button.dataset.filter ?? 'todos'));
+    });
+
+    apply('todos');
+  });
+</script>

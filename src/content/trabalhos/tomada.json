@@ -1,0 +1,12 @@
+{
+  "titulo": "Instalação de tomada adicional",
+  "categoria": "eletricidade",
+  "localidade": "Aveiro",
+  "descricao": "Nova tomada instalada em circuito existente, com verificação de carga e acabamento limpo.",
+  "antes": "../../assets/images/trabalhos/eletricidade/tomada-antes.jpg",
+  "depois": "../../assets/images/trabalhos/eletricidade/tomada-depois.jpg",
+  "altAntes": "Parede sem tomada elétrica na zona de trabalho",
+  "altDepois": "Tomada elétrica instalada e testada",
+  "destaque": true,
+  "ordem": 3
+}

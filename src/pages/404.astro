@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { services } from '@/data/services';
+import { site } from '@/data/site';
+import { generalWhatsApp } from '@/lib/whatsapp';
+---
+
+<BaseLayout
+  title="Página não encontrada | O Meu Faz-Tudo"
+  description="A página que procura não existe ou foi movida. Consulte os serviços disponíveis ou fale connosco."
+  pathname="/404/"
+  noindex
+>
+  <section class="relative overflow-hidden bg-ink-950">
+    <div class="absolute inset-0 bg-grid opacity-30" aria-hidden="true"></div>
+    <div class="absolute right-0 top-0 h-72 w-72 rounded-full bg-gold-500/10 blur-[110px]" aria-hidden="true"></div>
+
+    <div class="wrap relative grid gap-12 py-20 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:py-28">
+      <div>
+        <p
+          class="deco-number font-display text-[6rem] leading-none text-white/10"
+          data-number="404"
+          aria-hidden="true"
+        ></p>
+        <h1 class="mt-2 text-h2 text-white">Esta página não existe.</h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-400">
+          O endereço pode estar incorreto ou a página pode ter sido movida. Não é um problema — o
+          que precisa de resolver continua a ter solução.
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="/" class="btn btn-gold">
+            <Icon name="home" size={18} />
+            Voltar ao início
+          </a>
+          <a
+            href={generalWhatsApp}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost"
+          >
+            <Icon name="whatsapp" size={18} />
+            Falar connosco
+          </a>
+        </div>
+
+        <p class="mt-6 text-xs text-silver-500">
+          Ou ligue para <a href={`tel:${site.phone}`} class="link-underline text-gold-300">{site.phoneDisplay}</a>.
+        </p>
+      </div>
+
+      <div class="card p-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-400">
+          Serviços mais procurados
+        </p>
+        <ul class="mt-4 divide-y divide-white/5">
+          {services.map((service) => (
+            <li>
+              <a
+                href={`/servicos/${service.slug}/`}
+                class="flex items-center justify-between gap-3 py-3 text-sm text-silver-300 transition hover:text-gold-300"
+              >
+                {service.titulo}
+                <Icon name="arrow-right" size={15} class="text-white/20" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

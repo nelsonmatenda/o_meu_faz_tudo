@@ -1,0 +1,33 @@
+---
+interface Props {
+  icon: string;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+import Icon from './Icon.astro';
+
+const { icon, size = 'md', class: className = '' } = Astro.props;
+
+const sizes = {
+  sm: 'h-10 w-10',
+  md: 'h-14 w-14',
+  lg: 'h-16 w-16',
+};
+
+const icons = {
+  sm: 18,
+  md: 24,
+  lg: 28,
+};
+---
+
+<span
+  class:list={[
+    'inline-flex shrink-0 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400 transition duration-200 group-hover:border-gold-500 group-hover:bg-gold-500 group-hover:text-ink-950',
+    sizes[size],
+    className,
+  ]}
+>
+  <Icon name={icon} size={icons[size]} />
+</span>

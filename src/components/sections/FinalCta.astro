@@ -1,0 +1,54 @@
+---
+import { site } from '@/data/site';
+import { generalWhatsApp } from '@/lib/whatsapp';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+
+const {
+  title = 'O problema é seu, mas a solução é nossa.',
+  text = 'Diga-nos o que precisa. Analisamos a situação, apresentamos um orçamento claro e resolvemos com o cuidado que a sua casa merece.',
+} = Astro.props;
+---
+
+<section class="section bg-ink-950">
+  <div class="wrap">
+    <div class="relative overflow-hidden rounded-[1.5rem] border border-gold-500/25 bg-ink-900 p-8 sm:p-12 lg:p-16">
+      <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold-500/10 blur-[100px]" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-grid opacity-20" aria-hidden="true"></div>
+
+      <div class="relative max-w-3xl">
+        <p class="eyebrow flex items-center gap-3">
+          <span class="h-px w-8 bg-gold-500/60" aria-hidden="true"></span>
+          Próximo passo
+        </p>
+        <h2 class="mt-4 text-h2 text-white">{title}</h2>
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-silver-400 sm:text-lg">{text}</p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={generalWhatsApp}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-wa"
+            data-cta="final-whatsapp"
+          >
+            <Icon name="whatsapp" size={18} />
+            Falar no WhatsApp
+          </a>
+          <a href="/orcamento/" class="btn btn-gold" data-cta="final-orcamento">
+            <Icon name="euro" size={18} />
+            Pedir orçamento grátis
+          </a>
+          <a href={`tel:${site.phone}`} class="btn btn-ghost" data-cta="final-telefone">
+            <Icon name="phone" size={18} />
+            {site.phoneDisplay}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

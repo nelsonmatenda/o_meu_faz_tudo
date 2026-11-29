@@ -1,0 +1,25 @@
+---
+interface Props {
+  items: { label: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Trilha de navegação" class="text-xs text-silver-500">
+  <ol class="flex flex-wrap items-center gap-2">
+    {items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      return (
+        <li class="flex items-center gap-2">
+          {isLast ? (
+            <span aria-current="page" class="text-silver-300">{item.label}</span>
+          ) : (
+            <a href={item.href} class="transition hover:text-gold-300">{item.label}</a>
+          )}
+          {!isLast && <span aria-hidden="true" class="text-white/20">/</span>}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

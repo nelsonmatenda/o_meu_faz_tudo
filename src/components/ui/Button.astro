@@ -1,0 +1,59 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'gold' | 'wa' | 'ghost' | 'link';
+  size?: 'sm' | 'md' | 'lg';
+  type?: 'button' | 'submit';
+  icon?: string;
+  iconRight?: string;
+  class?: string;
+  ariaLabel?: string;
+  target?: string;
+  rel?: string;
+  dataCta?: string;
+}
+
+import Icon from './Icon.astro';
+
+const {
+  href,
+  variant = 'gold',
+  size = 'md',
+  type = 'button',
+  icon,
+  iconRight,
+  class: className = '',
+  ariaLabel,
+  target,
+  rel,
+  dataCta,
+} = Astro.props;
+
+const base =
+  variant === 'link'
+    ? 'inline-flex items-center gap-2 text-sm font-semibold text-gold-300 transition hover:text-gold-400'
+    : `btn btn-${variant}`;
+
+const sizes = {
+  sm: 'px-4 py-2 text-xs',
+  md: '',
+  lg: 'px-6 py-4 text-base',
+};
+
+const classes = `${base} ${variant === 'link' ? '' : sizes[size]} ${className}`;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class={classes}
+  href={href}
+  type={href ? undefined : type}
+  aria-label={ariaLabel}
+  target={target}
+  rel={target === '_blank' ? rel ?? 'noopener noreferrer' : rel}
+  data-cta={dataCta}
+>
+  {icon && <Icon name={icon} size={18} />}
+  <slot />
+  {iconRight && <Icon name={iconRight} size={18} />}
+</Tag>

@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import TrustStrip from '@/components/sections/TrustStrip.astro';
+import ServicesGrid from '@/components/sections/ServicesGrid.astro';
+import WhyUs from '@/components/sections/WhyUs.astro';
+import Process from '@/components/sections/Process.astro';
+import BeforeAfterFeature from '@/components/sections/BeforeAfterFeature.astro';
+import Coverage from '@/components/sections/Coverage.astro';
+import Faq from '@/components/sections/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { faq } from '@/data/faq';
+import { faqSchema } from '@/lib/seo';
+
+const trabalhos = (await getCollection('trabalhos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const destaques = trabalhos.filter((item) => item.data.destaque);
+const featured = (destaques.length >= 3 ? destaques : trabalhos).slice(0, 3);
+
+const title = 'Reparações e Assistência 24H em Aveiro | O Meu Faz-Tudo';
+const description =
+  'Canalização, eletricidade, AVAC, eletrodomésticos e montagens em Aveiro e arredores. Orçamento gratuito, assistência 24H e garantia de serviço.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  pathname="/"
+  ogImage="/og/home.jpg"
+  schemas={[faqSchema(faq)]}
+>
+  <Hero />
+  <TrustStrip />
+  <ServicesGrid />
+  <WhyUs />
+  <Process />
+  <BeforeAfterFeature items={featured} />
+  <Coverage />
+  <Faq items={faq} />
+  <FinalCta />
+</BaseLayout>

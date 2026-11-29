@@ -1,0 +1,12 @@
+{
+  "titulo": "Limpeza de ar condicionado",
+  "categoria": "avac",
+  "localidade": "Vagos",
+  "descricao": "Limpeza de filtros e unidade interior, com melhoria do caudal de ar e da qualidade do ar.",
+  "antes": "../../assets/images/trabalhos/avac/limpeza-antes.jpg",
+  "depois": "../../assets/images/trabalhos/avac/limpeza-depois.jpg",
+  "altAntes": "Unidade interior de ar condicionado com filtros sujos",
+  "altDepois": "Unidade interior limpa e com filtros em bom estado",
+  "destaque": true,
+  "ordem": 5
+}

@@ -1,0 +1,138 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import Prose from '@/components/ui/Prose.astro';
+import { site } from '@/data/site';
+
+const breadcrumbs = [
+  { label: 'Início', href: '/' },
+  { label: 'Política de Privacidade', href: '/privacidade/' },
+];
+---
+
+<PageLayout
+  title="Política de Privacidade | O Meu Faz-Tudo"
+  heading="Política de Privacidade"
+  description="Como recolhemos, utilizamos e conservamos os dados pessoais enviados através do formulário de orçamento e dos contactos diretos."
+  eyebrow="Informação legal"
+  pathname="/privacidade/"
+  breadcrumbs={breadcrumbs}
+  ogImage="/og/home.jpg"
+>
+  <section class="section bg-ink-950">
+    <div class="wrap max-w-3xl">
+      <p class="text-xs uppercase tracking-[0.16em] text-silver-500">
+        Última atualização: novembro de 2026
+      </p>
+
+      <Prose class="mt-6">
+        <h2>1. Responsável pelo tratamento</h2>
+        <p>
+          O responsável pelo tratamento dos dados pessoais recolhidos neste website é
+          <strong>{site.legalName}</strong>, com atividade em Aveiro, Portugal. Para qualquer
+          questão relacionada com privacidade, pode contactar-nos através do telefone
+          <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>.
+        </p>
+
+        <h2>2. Que dados recolhemos</h2>
+        <p>
+          Recolhemos apenas os dados necessários para responder a um pedido de orçamento ou a um
+          contacto:
+        </p>
+        <ul>
+          <li>Nome e número de telemóvel;</li>
+          <li>Localidade ou freguesia onde se encontra o imóvel;</li>
+          <li>Descrição da situação e serviço pretendido;</li>
+          <li>Fotografias que decida anexar ao pedido;</li>
+          <li>Data e hora do envio, para efeitos de gestão do pedido.</li>
+        </ul>
+        <p>
+          Não solicitamos documentos de identificação, dados bancários, dados de saúde ou qualquer
+          outra categoria especial de dados. Pedimos que não nos envie esse tipo de informação.
+        </p>
+
+        <h2>3. Finalidade e fundamento legal</h2>
+        <p>
+          Os dados são utilizados exclusivamente para: (i) responder ao pedido de orçamento;
+          (ii) esclarecer detalhes técnicos e apresentar uma proposta; e (iii) agendar e executar a
+          intervenção, caso a proposta seja aceite.
+        </p>
+        <p>
+          O fundamento legal é o <strong>consentimento</strong> do titular, manifestado no momento do
+          envio do formulário, e, quando aplicável, a <strong>execução de um contrato</strong> ou de
+          diligências pré-contratuais a pedido do titular.
+        </p>
+
+        <h2>4. Subcontratantes e transferências</h2>
+        <p>
+          Para operar este website recorremos a prestadores de serviços que atuam como
+          subcontratantes:
+        </p>
+        <ul>
+          <li>
+            <strong>Serviço de processamento de formulários</strong> — recebe os dados submetidos e
+            encaminha-os para o nosso endereço de correio eletrónico;
+          </li>
+          <li>
+            <strong>Serviço de armazenamento de imagens</strong> — aloja as fotografias anexadas,
+            quando existam;
+          </li>
+          <li>
+            <strong>Alojamento do website</strong> — serve as páginas e os ficheiros estáticos.
+          </li>
+        </ul>
+        <p>
+          Alguns destes prestadores podem estar sediados fora do Espaço Económico Europeu. Nesses
+          casos, a transferência baseia-se em garantias adequadas, designadamente cláusulas
+          contratuais-tipo aprovadas pela Comissão Europeia.
+        </p>
+
+        <h2>5. Prazo de conservação</h2>
+        <p>
+          Os pedidos de orçamento são conservados durante <strong>24 meses</strong> após o último
+          contacto, salvo se existir uma relação contratual que justifique prazo superior ou se a lei
+          impuser um prazo diferente. As fotografias são eliminadas juntamente com o pedido.
+        </p>
+
+        <h2>6. Os seus direitos</h2>
+        <p>
+          Enquanto titular dos dados, tem direito a aceder, retificar, apagar, limitar o tratamento,
+          opor-se ao tratamento e solicitar a portabilidade dos seus dados. Pode ainda retirar o
+          consentimento a qualquer momento, sem comprometer a licitude do tratamento já realizado.
+        </p>
+        <p>
+          Para exercer qualquer destes direitos, contacte-nos pelo telefone indicado. Responderemos
+          no prazo máximo de 30 dias.
+        </p>
+        <p>
+          Se considerar que o tratamento não cumpre a legislação aplicável, pode apresentar
+          reclamação à <strong>Comissão Nacional de Proteção de Dados (CNPD)</strong>, em
+          <a href="https://www.cnpd.pt" target="_blank" rel="noopener noreferrer">www.cnpd.pt</a>.
+        </p>
+
+        <h2>7. Cookies e serviços externos</h2>
+        <p>
+          Este website não utiliza cookies de publicidade, de perfilagem ou de análise
+          comportamental. A navegação não é rastreada por ferramentas de terceiros.
+        </p>
+        <p>
+          A página de contactos disponibiliza um mapa que só é carregado depois de o visitante
+          clicar em «Abrir mapa interativo». Nesse momento, é estabelecida uma ligação aos servidores
+          do OpenStreetMap, sujeita à política de privacidade desse serviço.
+        </p>
+
+        <h2>8. Segurança</h2>
+        <p>
+          Adotamos medidas técnicas e organizativas adequadas para proteger os dados contra acesso
+          não autorizado, perda ou alteração. O website é servido exclusivamente por ligação
+          encriptada (HTTPS).
+        </p>
+
+        <h2>9. Alterações a esta política</h2>
+        <p>
+          Esta política pode ser atualizada para refletir alterações legais ou operacionais. A data
+          de atualização é sempre indicada no topo da página.
+        </p>
+      </Prose>
+    </div>
+  </section>
+</PageLayout>

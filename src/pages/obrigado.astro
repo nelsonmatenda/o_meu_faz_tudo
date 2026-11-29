@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/data/site';
+import { generalWhatsApp } from '@/lib/whatsapp';
+---
+
+<BaseLayout
+  title="Pedido enviado | O Meu Faz-Tudo"
+  description="O seu pedido de orçamento foi recebido. Entraremos em contacto com a maior brevidade."
+  pathname="/obrigado/"
+  noindex
+>
+  <section class="relative overflow-hidden bg-ink-950">
+    <div class="absolute inset-0 bg-grid opacity-30" aria-hidden="true"></div>
+    <div class="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-gold-500/10 blur-[110px]" aria-hidden="true"></div>
+
+    <div class="wrap relative flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
+      <span class="flex h-16 w-16 items-center justify-center rounded-full border border-gold-500/40 bg-gold-500/10 text-gold-400">
+        <Icon name="check" size={30} />
+      </span>
+
+      <p class="eyebrow mt-8">Pedido recebido</p>
+      <h1 class="mt-4 max-w-2xl text-h2 text-white">Obrigado. Vamos tratar do seu pedido.</h1>
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-400">
+        Recebemos a sua descrição e, se anexou fotografias, elas chegaram corretamente. Entraremos em
+        contacto pelo número indicado para esclarecer detalhes e apresentar o orçamento.
+      </p>
+
+      <div class="mt-8 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
+        {[
+          { icon: 'clock', title: 'Resposta rápida', text: 'Normalmente no mesmo dia útil.' },
+          { icon: 'euro', title: 'Sem compromisso', text: 'O orçamento é gratuito.' },
+          { icon: 'whatsapp', title: 'Quer adiantar?', text: 'Envie fotografias por WhatsApp.' },
+        ].map((item) => (
+          <div class="card p-4">
+            <Icon name={item.icon} size={18} class="text-gold-400" />
+            <p class="mt-3 text-sm font-semibold text-white">{item.title}</p>
+            <p class="mt-1 text-xs leading-relaxed text-silver-500">{item.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a
+          href={generalWhatsApp}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-wa"
+        >
+          <Icon name="whatsapp" size={18} />
+          Continuar no WhatsApp
+        </a>
+        <a href="/" class="btn btn-ghost">
+          Voltar ao início
+        </a>
+      </div>
+
+      <p class="mt-8 text-xs text-silver-500">
+        Se precisar de falar imediatamente, ligue para{' '}
+        <a href={`tel:${site.phone}`} class="link-underline text-gold-300">{site.phoneDisplay}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

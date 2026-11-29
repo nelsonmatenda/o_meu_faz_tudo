@@ -1,0 +1,42 @@
+---
+import { site } from '@/data/site';
+import { generalWhatsApp } from '@/lib/whatsapp';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<aside aria-label="Contacto rápido">
+  <div
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-950/95 backdrop-blur-md md:hidden"
+    style="padding-bottom: env(safe-area-inset-bottom)"
+  >
+    <div class="grid grid-cols-3">
+      <a href={`tel:${site.phone}`} class="flex flex-col items-center gap-1 py-3 text-[11px] font-semibold text-silver-300">
+        <Icon name="phone" size={19} class="text-gold-400" />
+        Ligar
+      </a>
+      <a
+        href={generalWhatsApp}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex flex-col items-center gap-1 border-x border-white/5 py-3 text-[11px] font-semibold text-silver-300"
+      >
+        <Icon name="whatsapp" size={19} class="text-wa-500" />
+        WhatsApp
+      </a>
+      <a href="/orcamento/" class="flex flex-col items-center gap-1 py-3 text-[11px] font-semibold text-gold-300">
+        <Icon name="euro" size={19} />
+        Orçamento
+      </a>
+    </div>
+  </div>
+
+  <a
+    href={generalWhatsApp}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Falar connosco no WhatsApp"
+    class="fixed bottom-6 right-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-wa-500 text-ink-950 shadow-[0_12px_40px_-12px_rgba(37,211,102,.7)] transition hover:scale-105 hover:bg-wa-600 md:flex"
+  >
+    <Icon name="whatsapp" size={28} />
+  </a>
+</aside>

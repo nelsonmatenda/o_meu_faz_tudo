@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BeforeAfter from '@/components/interactive/BeforeAfter.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { categoriaLabels } from '@/data/categories';
+
+interface Props {
+  items: CollectionEntry<'trabalhos'>[];
+}
+
+const { items } = Astro.props;
+const featured = items.slice(0, 3);
+---
+
+<section class="section border-y border-white/5 bg-ink-900">
+  <div class="wrap">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <SectionHeading
+        eyebrow="Antes e depois"
+        title="O resultado fala"
+        accent="por si"
+        description="Arraste para comparar. Estes são exemplos ilustrativos do tipo de intervenções que realizamos; as fotografias reais dos trabalhos serão adicionadas progressivamente."
+      />
+      <a href="/trabalhos/" class="btn btn-ghost shrink-0" data-cta="home-galeria">
+        Ver galeria completa
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {featured.map((item) => (
+        <article class="card overflow-hidden">
+          <BeforeAfter
+            before={item.data.antes}
+            after={item.data.depois}
+            altBefore={item.data.altAntes}
+            altAfter={item.data.altDepois}
+          />
+          <div class="p-5">
+            <p class="text-[10px] uppercase tracking-[0.16em] text-gold-400">
+              {categoriaLabels[item.data.categoria]} · {item.data.localidade}
+            </p>
+            <h3 class="mt-2 text-lg font-semibold normal-case tracking-normal text-white">
+              {item.data.titulo}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-silver-400">{item.data.descricao}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

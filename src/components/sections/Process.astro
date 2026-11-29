@@ -1,0 +1,52 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+
+const steps = [
+  {
+    title: 'Contacto',
+    text: 'Ligue, envie mensagem ou preencha o formulário. Indique o serviço, a localidade e o que precisa.',
+  },
+  {
+    title: 'Diagnóstico e orçamento',
+    text: 'Analisamos a situação, pedimos fotografias quando necessário e apresentamos um orçamento claro.',
+  },
+  {
+    title: 'Intervenção',
+    text: 'Com o orçamento aprovado, agendamos a visita e executamos o trabalho com o cuidado devido.',
+  },
+  {
+    title: 'Acompanhamento',
+    text: 'No final, explicamos o que foi feito e ficamos disponíveis para qualquer esclarecimento.',
+  },
+];
+---
+
+<section class="section bg-ink-950">
+  <div class="wrap">
+    <SectionHeading
+      eyebrow="Como funciona"
+      title="Simples do primeiro contacto"
+      accent="ao trabalho concluído"
+      description="Sem burocracia e sem surpresas. Um processo direto, pensado para resolver o seu problema com a maior brevidade."
+      align="center"
+      class="mx-auto"
+    />
+
+    <ol class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {steps.map((step, index) => (
+        <li class="relative rounded-2xl border border-line bg-ink-850 p-6">
+          <span
+            class="deco-number font-display text-4xl text-gold-500/30"
+            data-number={`0${index + 1}`}
+            aria-hidden="true"
+          ></span>
+          <h3 class="mt-4 text-h3 text-white">{step.title}</h3>
+          <p class="mt-3 text-sm leading-relaxed text-silver-400">{step.text}</p>
+          {index < steps.length - 1 && (
+            <span class="absolute -right-3 top-1/2 hidden h-px w-6 bg-gold-500/30 lg:block" aria-hidden="true"></span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+{
+  "titulo": "Montagem de roupeiro",
+  "categoria": "montagens",
+  "localidade": "Oliveira do Bairro",
+  "descricao": "Roupeiro montado, nivelado e fixado à parede, com portas alinhadas e acabamento cuidado.",
+  "antes": "../../assets/images/trabalhos/montagens/roupeiro-antes.jpg",
+  "depois": "../../assets/images/trabalhos/montagens/roupeiro-depois.jpg",
+  "altAntes": "Caixas e painéis de roupeiro por montar",
+  "altDepois": "Roupeiro montado e alinhado no quarto",
+  "destaque": false,
+  "ordem": 7
+}

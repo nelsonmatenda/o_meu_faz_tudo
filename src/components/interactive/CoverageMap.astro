@@ -1,0 +1,72 @@
+---
+import { locations } from '@/data/locations';
+
+const mapX = (x: number) => 60 + x * 4.8;
+const mapY = (y: number) => 40 + y * 4;
+---
+
+<div class="relative overflow-hidden rounded-2xl border border-line bg-ink-900">
+  <svg
+    viewBox="0 0 600 480"
+    class="h-auto w-full"
+    role="img"
+    aria-label="Mapa esquemático da área de cobertura em Aveiro, num raio aproximado de 30 quilómetros"
+  >
+    <defs>
+      <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0H0V40" fill="none" stroke="#27272A" stroke-width="1" />
+      </pattern>
+      <radialGradient id="map-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#F5B800" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#F5B800" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <rect width="600" height="480" fill="#0E0E11" />
+    <rect width="600" height="480" fill="url(#map-grid)" opacity="0.55" />
+
+    <circle cx="300" cy="240" r="190" fill="url(#map-glow)" />
+    <circle cx="300" cy="240" r="180" fill="none" stroke="#F5B800" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 8" />
+    <circle cx="300" cy="240" r="120" fill="none" stroke="#F5B800" stroke-opacity="0.18" stroke-width="1" />
+    <circle cx="300" cy="240" r="60" fill="none" stroke="#F5B800" stroke-opacity="0.18" stroke-width="1" />
+
+    <text x="300" y="48" text-anchor="middle" fill="#A1A1AA" font-family="Plus Jakarta Sans Variable, sans-serif" font-size="11" letter-spacing="2.5">
+      RAIO APROXIMADO DE 30 KM
+    </text>
+
+    <path d="M60 360c70-18 120-8 170-34s70-58 130-52 110 36 180 18" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.8" />
+
+    {locations.map((location) => {
+      const cx = mapX(location.x);
+      const cy = mapY(location.y);
+      const isAveiro = location.name === 'Aveiro';
+      const anchor = location.x > 55 ? 'end' : 'start';
+      const labelX = location.x > 55 ? cx - 10 : cx + 10;
+      return (
+        <g>
+          <circle cx={cx} cy={cy} r={isAveiro ? 7 : 4} fill={isAveiro ? '#F5B800' : '#D4AF37'} />
+          {isAveiro && <circle cx={cx} cy={cy} r="14" fill="none" stroke="#F5B800" stroke-opacity="0.45" />}
+          <text
+            x={labelX}
+            y={cy + 4}
+            text-anchor={anchor}
+            fill={isAveiro ? '#FFFFFF' : '#C0C0C0'}
+            font-family="Plus Jakarta Sans Variable, sans-serif"
+            font-size={isAveiro ? 13 : 11}
+            font-weight={isAveiro ? 700 : 400}
+          >
+            {location.name}
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 px-4 py-3 text-xs text-silver-500">
+    <span>Representação esquemática da área de cobertura.</span>
+    <span class="inline-flex items-center gap-2 text-gold-300">
+      <span class="h-2 w-2 rounded-full bg-gold-500"></span>
+      Aveiro · base de operações
+    </span>
+  </div>
+</div>

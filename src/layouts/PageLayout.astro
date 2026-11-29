@@ -1,0 +1,59 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  pathname: string;
+  breadcrumbs: { label: string; href: string }[];
+  schemas?: Record<string, unknown>[];
+  noindex?: boolean;
+  ogImage?: string;
+  heading?: string;
+  /** Meta description, quando deve diferir do texto de introdução visível. */
+  metaDescription?: string;
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  pathname,
+  breadcrumbs,
+  schemas = [],
+  noindex = false,
+  ogImage,
+  heading,
+  metaDescription = description,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={metaDescription}
+  pathname={pathname}
+  schemas={schemas}
+  noindex={noindex}
+  ogImage={ogImage}
+>
+  <section class="relative overflow-hidden border-b border-white/5 bg-ink-900">
+    <div class="absolute inset-0 bg-grid opacity-30" aria-hidden="true"></div>
+    <div class="absolute -right-24 top-0 h-72 w-72 rounded-full bg-gold-500/10 blur-[100px]" aria-hidden="true"></div>
+    <div class="wrap relative py-12 sm:py-16 lg:py-20">
+      <Breadcrumbs items={breadcrumbs} />
+      <p class="eyebrow mt-8 flex items-center gap-3">
+        <span class="h-px w-8 bg-gold-500/60" aria-hidden="true"></span>
+        {eyebrow}
+      </p>
+      <h1 class="mt-4 max-w-4xl text-h2 text-white">{heading ?? title}</h1>
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-silver-400 sm:text-lg">
+        {description}
+      </p>
+      <slot name="hero-actions" />
+    </div>
+  </section>
+
+  <slot />
+</BaseLayout>

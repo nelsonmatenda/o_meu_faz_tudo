@@ -1,0 +1,50 @@
+---
+import CoverageMap from './CoverageMap.astro';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<div data-map class="space-y-4">
+  <div data-map-frame>
+    <CoverageMap />
+  </div>
+
+  <button
+    type="button"
+    data-map-load
+    class="btn btn-ghost w-full sm:w-auto"
+  >
+    <Icon name="map-pin" size={18} />
+    Abrir mapa interativo
+  </button>
+
+  <p class="text-xs text-silver-500">
+    O mapa interativo é carregado apenas quando solicitado, através do OpenStreetMap.
+    <a
+      href="https://www.openstreetmap.org/?mlat=40.6405&mlon=-8.6538#map=11/40.6405/-8.6538"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="link-underline"
+    >
+      Ver no OpenStreetMap
+    </a>
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    const button = map.querySelector<HTMLButtonElement>('[data-map-load]');
+    const frame = map.querySelector<HTMLElement>('[data-map-frame]');
+    if (!button || !frame) return;
+
+    button.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src =
+        'https://www.openstreetmap.org/export/embed.html?bbox=-8.95%2C40.40%2C-8.35%2C40.88&layer=mapnik&marker=40.6405%2C-8.6538';
+      iframe.title = 'Mapa interativo da área de cobertura em Aveiro e arredores';
+      iframe.loading = 'lazy';
+      iframe.className = 'h-[420px] w-full rounded-2xl border border-line';
+      frame.replaceChildren(iframe);
+      button.remove();
+    });
+  });
+</script>

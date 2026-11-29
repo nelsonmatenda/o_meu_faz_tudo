@@ -1,0 +1,97 @@
+---
+import { navigation } from '@/data/navigation';
+import { site } from '@/data/site';
+import { generalWhatsApp } from '@/lib/whatsapp';
+import Logo from '@/components/ui/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<dialog
+  id="menu-mobile"
+  aria-label="Menu principal"
+  class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-ink-950 p-0 text-silver-300 backdrop:bg-black/70 backdrop:backdrop-blur-sm open:flex lg:hidden"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex h-[72px] items-center justify-between border-b border-white/5 px-5">
+      <a href="/" aria-label="O Meu Faz-Tudo — página inicial">
+        <Logo class="h-8 w-auto" />
+      </a>
+      <button
+        type="button"
+        data-menu-close
+        aria-label="Fechar menu"
+        class="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 text-white transition hover:border-gold-500/50 hover:text-gold-300"
+      >
+        <Icon name="x" size={22} />
+      </button>
+    </div>
+
+    <nav aria-label="Navegação móvel" class="flex-1 overflow-y-auto px-5 py-8">
+      <ul class="flex flex-col gap-1">
+        {navigation.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="flex items-center justify-between border-b border-white/5 py-4 font-display text-2xl uppercase tracking-wide text-white transition hover:text-gold-300"
+            >
+              {item.label}
+              <Icon name="arrow-right" size={18} class="text-gold-500" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="space-y-3 border-t border-white/5 px-5 py-6">
+      <a href={`tel:${site.phone}`} class="btn btn-ghost w-full">
+        <Icon name="phone" size={18} />
+        Ligar para {site.phoneDisplay}
+      </a>
+      <a href={generalWhatsApp} target="_blank" rel="noopener noreferrer" class="btn btn-wa w-full">
+        <Icon name="whatsapp" size={18} />
+        Falar no WhatsApp
+      </a>
+      <a href="/orcamento/" class="btn btn-gold w-full">Pedir orçamento grátis</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('menu-mobile') as HTMLDialogElement | null;
+  const openers = document.querySelectorAll<HTMLElement>('[data-menu-open]');
+  const closers = document.querySelectorAll<HTMLElement>('[data-menu-close]');
+
+  const setExpanded = (value: boolean) => {
+    openers.forEach((element) => element.setAttribute('aria-expanded', String(value)));
+  };
+
+  const open = () => {
+    if (!dialog) return;
+    dialog.showModal();
+    document.documentElement.classList.add('overflow-hidden');
+    setExpanded(true);
+  };
+
+  const close = () => {
+    if (!dialog) return;
+    dialog.close();
+    document.documentElement.classList.remove('overflow-hidden');
+    setExpanded(false);
+  };
+
+  openers.forEach((element) => element.addEventListener('click', open));
+  closers.forEach((element) => element.addEventListener('click', close));
+
+  dialog?.addEventListener('close', () => {
+    document.documentElement.classList.remove('overflow-hidden');
+    setExpanded(false);
+  });
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+
+  dialog?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', close);
+  });
+</script>

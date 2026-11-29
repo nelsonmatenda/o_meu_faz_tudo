@@ -1,0 +1,12 @@
+{
+  "titulo": "Reparação de torneira com fuga",
+  "categoria": "canalizacao",
+  "localidade": "Ílhavo",
+  "descricao": "Substituição de vedantes e cartucho, eliminando a fuga contínua e o desperdício de água.",
+  "antes": "../../assets/images/trabalhos/canalizacao/torneira-antes.jpg",
+  "depois": "../../assets/images/trabalhos/canalizacao/torneira-depois.jpg",
+  "altAntes": "Torneira de lavatório com fuga de água",
+  "altDepois": "Torneira reparada, sem fuga e com funcionamento suave",
+  "destaque": false,
+  "ordem": 2
+}

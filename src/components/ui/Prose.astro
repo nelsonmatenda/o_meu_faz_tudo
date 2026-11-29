@@ -1,0 +1,70 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={['prose-brand', className]}>
+  <slot />
+</div>
+
+<style>
+  .prose-brand :global(h2) {
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    color: #fff;
+  }
+
+  .prose-brand :global(h3) {
+    margin-top: 1.8rem;
+    margin-bottom: 0.6rem;
+    font-size: 1.15rem;
+    color: #fff;
+  }
+
+  .prose-brand :global(p) {
+    margin-bottom: 1rem;
+    line-height: 1.8;
+    color: #c0c0c0;
+  }
+
+  .prose-brand :global(ul) {
+    margin: 1rem 0 1.4rem;
+    display: grid;
+    gap: 0.65rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prose-brand :global(li) {
+    position: relative;
+    padding-left: 1.6rem;
+    line-height: 1.7;
+    color: #e4e4e7;
+  }
+
+  .prose-brand :global(li::before) {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background: #f5b800;
+  }
+
+  .prose-brand :global(strong) {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .prose-brand :global(a) {
+    color: #ffd966;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

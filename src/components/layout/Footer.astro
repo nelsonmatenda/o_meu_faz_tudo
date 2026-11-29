@@ -1,0 +1,116 @@
+---
+import { services } from '@/data/services';
+import { site } from '@/data/site';
+import { servedAreas } from '@/data/locations';
+import { generalWhatsApp } from '@/lib/whatsapp';
+import Logo from '@/components/ui/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/5 bg-ink-900">
+  <div class="wrap py-16">
+    <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div>
+        <a href="/" aria-label="O Meu Faz-Tudo — página inicial" class="inline-block">
+          <Logo class="h-10 w-auto" />
+        </a>
+        <p class="mt-5 max-w-xs text-sm leading-relaxed text-silver-400">
+          Manutenção residencial, reparações técnicas e assistência 24H em Aveiro e arredores.
+        </p>
+        <p class="mt-4 font-display text-sm uppercase tracking-wide text-gold-300">
+          {site.slogan}
+        </p>
+        <div class="mt-6 flex gap-3">
+          {site.social.map((item) => (
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={item.label}
+              class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-silver-400 transition hover:border-gold-500/50 hover:text-gold-300"
+            >
+              <Icon name={item.label.toLowerCase()} size={18} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 class="font-display text-sm uppercase tracking-[0.18em] text-white">Serviços</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          {services.map((service) => (
+            <li>
+              <a href={`/servicos/${service.slug}/`} class="text-silver-400 transition hover:text-gold-300">
+                {service.titulo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-display text-sm uppercase tracking-[0.18em] text-white">Zonas servidas</h2>
+        <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-silver-400">
+          {servedAreas.map((area) => (
+            <li>{area}</li>
+          ))}
+        </ul>
+        <p class="mt-4 text-xs leading-relaxed text-silver-500">
+          Raio aproximado de {site.radiusKm} km a partir de Aveiro.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-display text-sm uppercase tracking-[0.18em] text-white">Contactos</h2>
+        <ul class="mt-5 space-y-4 text-sm">
+          <li>
+            <a href={`tel:${site.phone}`} class="flex items-center gap-3 text-silver-300 transition hover:text-white">
+              <Icon name="phone" size={16} class="text-gold-400" />
+              {site.phoneDisplay}
+            </a>
+          </li>
+          <li>
+            <a
+              href={generalWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-3 text-silver-300 transition hover:text-white"
+            >
+              <Icon name="whatsapp" size={16} class="text-wa-500" />
+              WhatsApp direto
+            </a>
+          </li>
+          <li class="flex items-start gap-3 text-silver-400">
+            <Icon name="map-pin" size={16} class="mt-0.5 text-gold-400" />
+            <span>Aveiro e arredores<br />Distrito de Aveiro, Portugal</span>
+          </li>
+          <li class="flex items-start gap-3 text-silver-400">
+            <Icon name="clock" size={16} class="mt-0.5 text-gold-400" />
+            <span>
+              {site.hours.map((item) => (
+                <span class="block">{item.days}: {item.hours}</span>
+              ))}
+            </span>
+          </li>
+        </ul>
+        <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-500/25 bg-gold-500/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-300">
+          <Icon name="shield" size={13} />
+          {site.emergency}
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-14 hairline"></div>
+
+    <div class="mt-6 flex flex-col gap-4 text-xs text-silver-500 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.legalName}. Todos os direitos reservados.</p>
+      <div class="flex flex-wrap gap-x-5 gap-y-2">
+        <a href="/privacidade/" class="transition hover:text-gold-300">Política de Privacidade</a>
+        <a href="/termos/" class="transition hover:text-gold-300">Termos e Condições</a>
+        <a href="/contactos/" class="transition hover:text-gold-300">Contactos</a>
+      </div>
+    </div>
+  </div>
+</footer>

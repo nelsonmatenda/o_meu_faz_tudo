@@ -1,0 +1,12 @@
+{
+  "titulo": "Melhoria de quadro elétrico",
+  "categoria": "eletricidade",
+  "localidade": "Gafanha da Nazaré",
+  "descricao": "Identificação de circuitos, substituição de proteções e organização do quadro elétrico.",
+  "antes": "../../assets/images/trabalhos/eletricidade/quadro-antes.jpg",
+  "depois": "../../assets/images/trabalhos/eletricidade/quadro-depois.jpg",
+  "altAntes": "Quadro elétrico antigo com circuitos desorganizados",
+  "altDepois": "Quadro elétrico organizado com proteções verificadas",
+  "destaque": false,
+  "ordem": 4
+}

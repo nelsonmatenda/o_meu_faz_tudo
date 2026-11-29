@@ -1,0 +1,42 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  items: { pergunta: string; resposta: string }[];
+  eyebrow?: string;
+  title?: string;
+  accent?: string;
+  description?: string;
+}
+
+const {
+  items,
+  eyebrow = 'Perguntas frequentes',
+  title = 'Dúvidas antes de',
+  accent = 'pedir orçamento?',
+  description = 'Reunimos as questões mais comuns. Se precisar de esclarecer outra situação, fale connosco.',
+} = Astro.props;
+---
+
+<section class="section border-y border-white/5 bg-ink-900">
+  <div class="wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <SectionHeading eyebrow={eyebrow} title={title} accent={accent} description={description} />
+
+    <div class="divide-y divide-white/10 border-y border-white/10">
+      {items.map((item, index) => (
+        <details class="group py-5" open={index === 0}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-semibold text-white [&::-webkit-details-marker]:hidden">
+            <span>{item.pergunta}</span>
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 text-gold-400 transition group-open:rotate-180 group-open:border-gold-500/40">
+              <Icon name="chevron-down" size={16} />
+            </span>
+          </summary>
+          <p class="mt-3 max-w-2xl pr-10 text-sm leading-relaxed text-silver-400">
+            {item.resposta}
+          </p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

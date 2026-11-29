@@ -1,0 +1,46 @@
+---
+import { locations } from '@/data/locations';
+import { site } from '@/data/site';
+import CoverageMap from '@/components/interactive/CoverageMap.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<section class="section bg-ink-950">
+  <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+    <div>
+      <SectionHeading
+        eyebrow="Onde estamos"
+        title="Perto de si, em Aveiro"
+        accent="e arredores"
+        description="Trabalhamos a partir de Aveiro, com deslocação a um raio aproximado de 30 km. Confirme a sua localidade no pedido de orçamento."
+      />
+
+      <ul class="mt-8 flex flex-wrap gap-2">
+        {locations.map((location) => (
+          <li class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-ink-850 px-3 py-1.5 text-xs text-silver-300">
+            <Icon name="map-pin" size={13} class="text-gold-400" />
+            {location.name}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="/contactos/" class="btn btn-gold" data-cta="cobertura-contactos">
+          Ver contactos e mapa
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <a href="/orcamento/" class="btn btn-ghost" data-cta="cobertura-orcamento">
+          Confirmar cobertura
+        </a>
+      </div>
+
+      <p class="mt-6 text-xs leading-relaxed text-silver-500">
+        {site.emergency} para situações que não podem esperar. Fora do horário normal, a
+        intervenção está sujeita a confirmação de disponibilidade.
+      </p>
+    </div>
+
+    <CoverageMap />
+  </div>
+</section>

@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+@theme {
+  --color-ink-950: #09090b;
+  --color-ink-900: #0e0e11;
+  --color-ink-850: #121215;
+  --color-ink-800: #18181b;
+  --color-line: #27272a;
+
+  --color-gold-100: #fff4cc;
+  --color-gold-300: #ffd966;
+  --color-gold-400: #f7c948;
+  --color-gold-500: #f5b800;
+  --color-gold-600: #d4af37;
+  --color-gold-700: #a8862a;
+
+  --color-silver-300: #e4e4e7;
+  --color-silver-400: #c0c0c0;
+  --color-silver-500: #a1a1aa;
+
+  --color-wa-500: #25d366;
+  --color-wa-600: #1da851;
+
+  --font-display: "Oswald Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+
+  --text-display: clamp(2.75rem, 7vw, 5.5rem);
+  --text-display--line-height: 0.95;
+  --text-h2: clamp(1.875rem, 4vw, 3rem);
+  --text-h2--line-height: 1.05;
+  --text-h3: clamp(1.25rem, 2vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+
+  --radius-btn: 0.625rem;
+  --radius-card: 1rem;
+  --shadow-gold: 0 18px 50px -24px rgb(245 184 0 / 0.45);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ink-950);
+  }
+
+  body {
+    @apply bg-ink-950 font-sans text-silver-300 antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-500);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display uppercase text-white;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility text-metal {
+  background-image: linear-gradient(
+    135deg,
+    #ffe08a 0%,
+    #f5b800 38%,
+    #d4af37 68%,
+    #8c6d1f 100%
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .section {
+    @apply py-20 sm:py-24 lg:py-28;
+  }
+
+  .eyebrow {
+    @apply font-display text-xs font-medium uppercase tracking-[0.24em] text-silver-500;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-btn)] px-5 py-3 text-sm font-semibold transition duration-200 ease-out;
+  }
+
+  .btn-gold {
+    @apply bg-gold-500 text-ink-950 hover:bg-gold-400 hover:shadow-gold;
+  }
+
+  /* Texto escuro sobre o verde da marca: mantém o reconhecimento do WhatsApp
+     e garante contraste AA (o branco sobre #25d366 ficaria abaixo de 3:1). */
+  .btn-wa {
+    @apply bg-wa-500 text-ink-950 hover:bg-wa-600;
+  }
+
+  .btn-ghost {
+    @apply border border-white/15 text-white hover:border-gold-500/50 hover:text-gold-300;
+  }
+
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-ink-850;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
+  }
+
+  /* Numeração decorativa: o valor é injetado por CSS para não ser lido por
+     leitores de ecrã nem contado como texto com contraste insuficiente. */
+  .deco-number::before {
+    content: attr(data-number);
+  }
+
+  .link-underline {
+    @apply underline decoration-gold-500/40 underline-offset-4 transition hover:decoration-gold-500;
+  }
+}

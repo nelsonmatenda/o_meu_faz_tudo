@@ -1,0 +1,54 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  accent?: string;
+  description?: string;
+  align?: 'left' | 'center';
+  as?: 'h1' | 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  accent,
+  description,
+  align = 'left',
+  as = 'h2',
+  class: className = '',
+} = Astro.props;
+
+const Tag = as;
+const parts = accent ? title.split(accent) : [title];
+const alignment = align === 'center' ? 'items-center text-center' : 'items-start';
+---
+
+<div class:list={['flex flex-col gap-4', alignment, className]}>
+  {eyebrow && (
+    <p class="eyebrow flex items-center gap-3">
+      <span class="h-px w-8 bg-gold-500/60" aria-hidden="true"></span>
+      {eyebrow}
+    </p>
+  )}
+  <Tag class="text-h2 max-w-3xl text-balance">
+    {parts[0]}
+    {accent && (
+      <>
+        {' '}
+        <span class="text-metal">{accent}</span>
+      </>
+    )}
+    {parts[1] && (
+      <>
+        {' '}
+        {parts[1]}
+      </>
+    )}
+  </Tag>
+  {description && (
+    <p class="max-w-2xl text-base leading-relaxed text-silver-400 sm:text-lg">
+      {description}
+    </p>
+  )}
+</div>
