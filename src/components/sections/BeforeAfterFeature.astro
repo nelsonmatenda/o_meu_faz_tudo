@@ -13,16 +13,15 @@ const { items } = Astro.props;
 const featured = items.slice(0, 3);
 ---
 
-<section class="section border-y border-white/5 bg-ink-900">
+<section class="section border-y border-white/10 bg-ink-900">
   <div class="wrap">
-    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
       <SectionHeading
-        eyebrow="Antes e depois"
         title="O resultado fala"
         accent="por si"
-        description="Arraste para comparar. Estes são exemplos ilustrativos do tipo de intervenções que realizamos; as fotografias reais dos trabalhos serão adicionadas progressivamente."
+        description="Arraste o divisor para comparar o estado inicial e o acabamento final em intervenções de canalização, eletricidade e climatização."
       />
-      <a href="/trabalhos/" class="btn btn-ghost shrink-0" data-cta="home-galeria">
+      <a href="/trabalhos/" class="btn btn-silver shrink-0" data-cta="home-galeria">
         Ver galeria completa
         <Icon name="arrow-right" size={16} />
       </a>
@@ -37,8 +36,8 @@ const featured = items.slice(0, 3);
             altBefore={item.data.altAntes}
             altAfter={item.data.altDepois}
           />
-          <div class="p-5">
-            <p class="text-[10px] uppercase tracking-[0.16em] text-gold-400">
+          <div class="p-5 sm:p-6">
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gold-400">
               {categoriaLabels[item.data.categoria]} · {item.data.localidade}
             </p>
             <h3 class="mt-2 text-lg font-semibold normal-case tracking-normal text-white">

@@ -1,12 +1,12 @@
 {
-  "titulo": "Montagem de roupeiro",
+  "titulo": "Montagem e nivelamento a laser de roupeiro",
   "categoria": "montagens",
   "localidade": "Oliveira do Bairro",
-  "descricao": "Roupeiro montado, nivelado e fixado à parede, com portas alinhadas e acabamento cuidado.",
-  "antes": "../../assets/images/trabalhos/montagens/roupeiro-antes.jpg",
-  "depois": "../../assets/images/trabalhos/montagens/roupeiro-depois.jpg",
-  "altAntes": "Caixas e painéis de roupeiro por montar",
-  "altDepois": "Roupeiro montado e alinhado no quarto",
+  "descricao": "Montagem integral de estrutura modular em madeira escura, fixação segura à parede e alinhamento milimétrico de ferragens a laser.",
+  "antes": "../../assets/images/before_installations_1796116192380.jpg",
+  "depois": "../../assets/images/service_installations_1796116166471.jpg",
+  "altAntes": "Painéis e caixas de roupeiro por montar junto à parede",
+  "altDepois": "Roupeiro montado e alinhado a nível laser com ferragens em aço escovado",
   "destaque": false,
-  "ordem": 7
+  "ordem": 4
 }

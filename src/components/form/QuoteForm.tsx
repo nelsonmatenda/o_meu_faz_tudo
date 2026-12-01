@@ -45,12 +45,23 @@ export default function QuoteForm({ services, localities }: Props) {
     if (!restored.current) {
       restored.current = true;
       setStartedAt(Date.now());
+      let initialDraft: QuoteDraft = { ...emptyDraft };
       try {
         const raw = sessionStorage.getItem(STORAGE_KEY);
-        if (raw) setDraft({ ...emptyDraft, ...(JSON.parse(raw) as Partial<QuoteDraft>) });
+        if (raw) initialDraft = { ...initialDraft, ...(JSON.parse(raw) as Partial<QuoteDraft>) };
       } catch {
         // Rascunho inválido: ignora.
       }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramLoc = params.get('localidade');
+        const paramServ = params.get('servico');
+        if (paramLoc) initialDraft.localidade = paramLoc;
+        if (paramServ) initialDraft.servico = paramServ;
+      } catch {
+        // Query string indisponível.
+      }
+      setDraft(initialDraft);
       return;
     }
 

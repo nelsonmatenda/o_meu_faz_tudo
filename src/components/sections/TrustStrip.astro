@@ -3,22 +3,22 @@ import Icon from '@/components/ui/Icon.astro';
 
 const items = [
   { icon: 'clock', title: 'Assistência 24H', text: 'Urgências e marcações' },
-  { icon: 'euro', title: 'Orçamento gratuito', text: 'Sem compromisso' },
-  { icon: 'shield', title: 'Garantia de serviço', text: 'Trabalho acompanhado' },
-  { icon: 'bolt', title: 'Rapidez e rigor', text: 'Resposta profissional' },
+  { icon: 'euro', title: 'Orçamento gratuito', text: 'Transparência antes da obra' },
+  { icon: 'shield', title: 'Garantia de serviço', text: '90 dias em mão de obra' },
+  { icon: 'bolt', title: 'Rigor técnico', text: 'Execução cuidada e limpa' },
 ];
 ---
 
-<section class="border-y border-white/5 bg-ink-900">
-  <div class="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-8 sm:grid-cols-4 sm:py-7">
+<section class="border-y border-white/10 bg-ink-900">
+  <div class="wrap grid grid-cols-2 gap-x-6 gap-y-6 py-7 sm:grid-cols-4">
     {items.map((item) => (
-      <div class="flex items-center gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400">
+      <div class="flex items-center gap-3.5">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gold-500/30 bg-gold-500/10 text-gold-400">
           <Icon name={item.icon} size={18} />
         </span>
         <div>
           <p class="text-sm font-semibold text-white">{item.title}</p>
-          <p class="text-xs text-silver-500">{item.text}</p>
+          <p class="text-xs text-silver-400">{item.text}</p>
         </div>
       </div>
     ))}

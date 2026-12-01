@@ -1,7 +1,7 @@
 ---
 import '@/styles/global.css';
 import oswaldUrl from '@/assets/fonts/oswald-latin.woff2?url';
-import jakartaUrl from '@/assets/fonts/plus-jakarta-sans-latin.woff2?url';
+import manropeUrl from '@/assets/fonts/manrope-latin.woff2?url';
 import SEO from '@/components/seo/SEO.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
@@ -37,11 +37,11 @@ const hideStickyCta = ['/orcamento/', '/obrigado/'].includes(Astro.url.pathname)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#060608" />
     <meta name="format-detection" content="telephone=no" />
 
     <link rel="preload" href={oswaldUrl} as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href={jakartaUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin="anonymous" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />

@@ -12,19 +12,14 @@ import { generalWhatsApp } from '@/lib/whatsapp';
   pathname="/404/"
   noindex
 >
-  <section class="relative overflow-hidden bg-ink-950">
-    <div class="absolute inset-0 bg-grid opacity-30" aria-hidden="true"></div>
-    <div class="absolute right-0 top-0 h-72 w-72 rounded-full bg-gold-500/10 blur-[110px]" aria-hidden="true"></div>
-
-    <div class="wrap relative grid gap-12 py-20 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:py-28">
+  <section class="bg-ink-950">
+    <div class="wrap grid gap-12 py-20 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:py-28">
       <div>
-        <p
-          class="deco-number font-display text-[6rem] leading-none text-white/10"
-          data-number="404"
-          aria-hidden="true"
-        ></p>
-        <h1 class="mt-2 text-h2 text-white">Esta página não existe.</h1>
-        <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-400">
+        <p class="font-display text-6xl font-bold leading-none tabular-nums text-gold-400 sm:text-7xl">
+          404
+        </p>
+        <h1 class="mt-4 text-h2 text-white">Esta página não existe.</h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-300">
           O endereço pode estar incorreto ou a página pode ter sido movida. Não é um problema — o
           que precisa de resolver continua a ter solução.
         </p>
@@ -38,31 +33,31 @@ import { generalWhatsApp } from '@/lib/whatsapp';
             href={generalWhatsApp}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-ghost"
+            class="btn btn-silver"
           >
-            <Icon name="whatsapp" size={18} />
+            <Icon name="whatsapp" size={18} class="text-wa-500" />
             Falar connosco
           </a>
         </div>
 
-        <p class="mt-6 text-xs text-silver-500">
-          Ou ligue para <a href={`tel:${site.phone}`} class="link-underline text-gold-300">{site.phoneDisplay}</a>.
+        <p class="mt-6 text-xs text-silver-400">
+          Ou ligue para <a href={`tel:${site.phone}`} class="link-underline tabular-nums text-gold-300">{site.phoneDisplay}</a>.
         </p>
       </div>
 
       <div class="card p-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-400">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">
           Serviços mais procurados
         </p>
-        <ul class="mt-4 divide-y divide-white/5">
+        <ul class="mt-4 divide-y divide-white/10">
           {services.map((service) => (
             <li>
               <a
                 href={`/servicos/${service.slug}/`}
-                class="flex items-center justify-between gap-3 py-3 text-sm text-silver-300 transition hover:text-gold-300"
+                class="flex items-center justify-between gap-3 py-3 text-sm text-silver-200 transition hover:text-gold-300"
               >
                 {service.titulo}
-                <Icon name="arrow-right" size={15} class="text-white/20" />
+                <Icon name="arrow-right" size={15} class="text-silver-500" />
               </a>
             </li>
           ))}

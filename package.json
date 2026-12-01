@@ -8,10 +8,10 @@
   },
   "scripts": {
     "predev": "node scripts/fix-native-binding.mjs",
-    "dev": "astro dev",
+    "dev": "astro dev --host 0.0.0.0 --port 3000",
     "prebuild": "node scripts/fix-native-binding.mjs",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "astro preview --host 0.0.0.0 --port 3000",
     "precheck": "node scripts/fix-native-binding.mjs",
     "check": "astro check",
     "assets": "node scripts/generate-brand.mjs && node scripts/generate-placeholders.mjs && node scripts/generate-og.mjs && node scripts/generate-qr.mjs"

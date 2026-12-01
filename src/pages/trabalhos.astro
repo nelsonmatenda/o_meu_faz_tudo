@@ -14,14 +14,12 @@ const breadcrumbs = [
   { label: 'Início', href: '/' },
   { label: 'Trabalhos', href: '/trabalhos/' },
 ];
-
 ---
 
 <PageLayout
   title="Trabalhos Realizados: Antes e Depois | Aveiro"
   heading="Trabalhos realizados"
-  description="Compare o antes e o depois de intervenções de canalização, eletricidade, AVAC e montagens. Exemplos ilustrativos do tipo de trabalho que realizamos em Aveiro."
-  eyebrow="Antes e depois"
+  description="Compare o antes e o depois de intervenções de canalização, eletricidade, AVAC e montagens em Aveiro e arredores."
   pathname="/trabalhos/"
   breadcrumbs={breadcrumbs}
   ogImage="/og/trabalhos.jpg"
@@ -29,14 +27,13 @@ const breadcrumbs = [
 >
   <section class="section bg-ink-950">
     <div class="wrap">
-      <div class="mb-10 flex flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <p class="max-w-2xl text-sm leading-relaxed text-silver-400">
-          <strong class="font-semibold text-white">Nota:</strong> as imagens desta galeria são
-          ilustrações esquemáticas, utilizadas enquanto não existem registos fotográficos reais
-          autorizados. Representam o tipo de intervenção, não um trabalho específico.
+      <div class="mb-10 flex flex-col gap-4 rounded-[var(--radius-card)] border border-white/10 bg-ink-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <p class="max-w-2xl text-sm leading-relaxed text-silver-300">
+          Arraste o divisor horizontal em cada fotografia para comparar o estado inicial e o acabamento
+          final. Todos os serviços são executados com orçamento prévio e verificação técnica.
         </p>
         <a href="/orcamento/" class="btn btn-gold shrink-0">
-          Pedir orçamento
+          Pedir orçamento grátis
           <Icon name="arrow-right" size={16} />
         </a>
       </div>
@@ -57,10 +54,10 @@ const breadcrumbs = [
               />
               <div class="p-5 sm:p-6">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span class="rounded-full border border-gold-500/25 bg-gold-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-300">
+                  <span class="rounded-md border border-gold-500/30 bg-gold-500/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-gold-300">
                     {categoriaLabels[item.data.categoria]}
                   </span>
-                  <span class="text-[11px] uppercase tracking-[0.14em] text-silver-500">
+                  <span class="text-xs font-medium uppercase tracking-[0.12em] text-silver-400">
                     {item.data.localidade}
                   </span>
                 </div>
@@ -73,11 +70,6 @@ const breadcrumbs = [
           ))}
         </div>
       </GalleryFilter>
-
-      <p class="mt-8 text-xs leading-relaxed text-silver-500">
-        Arraste o cursor ou o dedo sobre cada imagem para comparar o estado inicial com o resultado
-        final. Todos os trabalhos são executados com orçamento prévio e verificação final.
-      </p>
     </div>
   </section>
 

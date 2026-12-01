@@ -34,13 +34,13 @@ const isActive = (href: string) =>
     </nav>
 
     <div class="hidden items-center gap-5 lg:flex">
-      <a href={`tel:${site.phone}`} class="group flex items-center gap-2 text-sm text-silver-300 transition hover:text-white">
-        <span class="flex h-9 w-9 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-ink-950">
+      <a href={`tel:${site.phone}`} class="group flex items-center gap-2.5 text-sm text-silver-300 transition hover:text-white">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg border border-gold-500/30 bg-gold-500/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-ink-950">
           <Icon name="phone" size={16} />
         </span>
         <span class="flex flex-col leading-tight">
-          <span class="text-[10px] uppercase tracking-[0.18em] text-silver-500">Assistência 24H</span>
-          <span class="font-semibold text-white">{site.phoneDisplay}</span>
+          <span class="text-xs font-medium text-silver-400">Assistência 24H</span>
+          <span class="font-semibold tabular-nums text-white">{site.phoneDisplay}</span>
         </span>
       </a>
       <a href="/orcamento/" class="btn btn-gold" data-cta="header-orcamento">Pedir orçamento</a>

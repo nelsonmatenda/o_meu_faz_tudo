@@ -63,12 +63,12 @@ export default function PhotoUploader({ photos, onAdd, onRemove }: Props) {
               >
                 ×
               </button>
-              <div class="p-2">
-                <p class="truncate text-[10px] text-silver-400">{photo.file.name}</p>
+              <div class="p-2.5">
+                <p class="truncate text-xs text-silver-300">{photo.file.name}</p>
                 <p
                   class={[
-                    'mt-0.5 text-[10px] font-semibold',
-                    photo.status === 'erro' ? 'text-red-300' : photo.status === 'concluida' ? 'text-gold-300' : 'text-silver-500',
+                    'mt-0.5 text-xs font-semibold',
+                    photo.status === 'erro' ? 'text-red-300' : photo.status === 'concluida' ? 'text-gold-300' : 'text-silver-400',
                   ].join(' ')}
                 >
                   {statusLabel[photo.status]}

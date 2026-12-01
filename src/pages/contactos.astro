@@ -18,7 +18,6 @@ const breadcrumbs = [
   title="Contactos e Zona de Cobertura | Aveiro"
   heading="Fale connosco"
   description="Telefone, WhatsApp e pedido de orçamento online. Assistência 24H em Aveiro, Ílhavo, Vagos, Oliveira do Bairro e concelhos limítrofes."
-  eyebrow="Contactos"
   pathname="/contactos/"
   breadcrumbs={breadcrumbs}
   ogImage="/og/contactos.jpg"
@@ -28,68 +27,68 @@ const breadcrumbs = [
     <div class="wrap grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
       <div>
         <div class="grid gap-4 sm:grid-cols-2">
-          <a href={`tel:${site.phone}`} class="card group p-6 transition hover:border-gold-500/35">
-            <span class="flex h-12 w-12 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-ink-950">
-              <Icon name="phone" size={22} />
+          <a href={`tel:${site.phone}`} class="card group p-6 transition hover:border-gold-500/45">
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg border border-gold-500/30 bg-gold-500/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-ink-950">
+              <Icon name="phone" size={20} />
             </span>
-            <p class="mt-4 text-[10px] uppercase tracking-[0.18em] text-silver-500">Telefone</p>
-            <p class="mt-1 font-display text-2xl text-white">{site.phoneDisplay}</p>
-            <p class="mt-2 text-xs text-silver-500">Chamada para a rede móvel nacional</p>
+            <p class="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-silver-400">Telefone</p>
+            <p class="mt-1 font-display text-2xl tabular-nums text-white">{site.phoneDisplay}</p>
+            <p class="mt-2 text-xs text-silver-400">Chamada para a rede móvel nacional</p>
           </a>
 
           <a
             href={generalWhatsApp}
             target="_blank"
             rel="noopener noreferrer"
-            class="card group p-6 transition hover:border-wa-500/40"
+            class="card group p-6 transition hover:border-wa-500/45"
           >
-            <span class="flex h-12 w-12 items-center justify-center rounded-full border border-wa-500/25 bg-wa-500/10 text-wa-500 transition group-hover:bg-wa-500 group-hover:text-white">
-              <Icon name="whatsapp" size={22} />
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg border border-wa-500/30 bg-wa-500/10 text-wa-500 transition group-hover:bg-wa-500 group-hover:text-ink-950">
+              <Icon name="whatsapp" size={20} />
             </span>
-            <p class="mt-4 text-[10px] uppercase tracking-[0.18em] text-silver-500">WhatsApp</p>
+            <p class="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-silver-400">WhatsApp</p>
             <p class="mt-1 font-display text-2xl text-white">Mensagem direta</p>
-            <p class="mt-2 text-xs text-silver-500">Fotografias e detalhes do pedido</p>
+            <p class="mt-2 text-xs text-silver-400">Fotografias e detalhes do pedido</p>
           </a>
 
-          <a href="/orcamento/" class="card group p-6 transition hover:border-gold-500/35">
-            <span class="flex h-12 w-12 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-ink-950">
-              <Icon name="euro" size={22} />
+          <a href="/orcamento/" class="card group p-6 transition hover:border-gold-500/45">
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg border border-gold-500/30 bg-gold-500/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-ink-950">
+              <Icon name="euro" size={20} />
             </span>
-            <p class="mt-4 text-[10px] uppercase tracking-[0.18em] text-silver-500">Orçamento</p>
+            <p class="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-silver-400">Orçamento</p>
             <p class="mt-1 font-display text-2xl text-white">Formulário online</p>
-            <p class="mt-2 text-xs text-silver-500">Resposta no mesmo dia útil</p>
+            <p class="mt-2 text-xs text-silver-400">Resposta no mesmo dia útil</p>
           </a>
 
           <div class="card p-6">
-            <span class="flex h-12 w-12 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400">
-              <Icon name="map-pin" size={22} />
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg border border-gold-500/30 bg-gold-500/10 text-gold-400">
+              <Icon name="map-pin" size={20} />
             </span>
-            <p class="mt-4 text-[10px] uppercase tracking-[0.18em] text-silver-500">Base</p>
+            <p class="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-silver-400">Base</p>
             <p class="mt-1 font-display text-2xl text-white">Aveiro</p>
-            <p class="mt-2 text-xs text-silver-500">
+            <p class="mt-2 text-xs text-silver-400">
               Deslocação num raio de {site.radiusKm} km
             </p>
           </div>
         </div>
 
         <div class="card mt-4 p-6">
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-400">Horário</p>
-          <dl class="mt-4 divide-y divide-white/5">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">Horário</p>
+          <dl class="mt-4 divide-y divide-white/10">
             {site.hours.map((item) => (
               <div class="flex items-center justify-between gap-4 py-3 text-sm">
                 <dt class="text-silver-400">{item.days}</dt>
-                <dd class="font-medium text-white">{item.hours}</dd>
+                <dd class="font-medium tabular-nums text-white">{item.hours}</dd>
               </div>
             ))}
           </dl>
-          <p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-silver-500">
+          <p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-silver-400">
             <Icon name="clock" size={14} class="mt-0.5 shrink-0 text-gold-400" />
             {site.emergency}. Fora do horário normal, a intervenção está sujeita a confirmação de
             disponibilidade.
           </p>
         </div>
 
-        <div class="mt-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900 p-6 sm:flex-row sm:items-center">
+        <div class="mt-4 flex flex-col gap-4 rounded-[var(--radius-card)] border border-white/10 bg-ink-900 p-6 sm:flex-row sm:items-center">
           <img
             src="/qr/whatsapp.png"
             alt="Código QR para iniciar uma conversa de WhatsApp com O Meu Faz-Tudo"
@@ -102,7 +101,7 @@ const breadcrumbs = [
             <p class="text-sm font-semibold text-white">Abra a conversa num instante</p>
             <p class="mt-2 text-sm leading-relaxed text-silver-400">
               Aponte a câmara do telemóvel para o código e envie-nos a primeira mensagem. Se
-              preferir, guarde o contacto: <span class="text-silver-300">{site.phoneDisplay}</span>.
+              preferir, guarde o contacto: <span class="tabular-nums text-silver-200">{site.phoneDisplay}</span>.
             </p>
           </div>
         </div>
@@ -112,17 +111,22 @@ const breadcrumbs = [
         <MapFacade />
 
         <div class="mt-8">
-          <p class="eyebrow">Zonas servidas</p>
-          <h2 class="mt-3 text-h3 text-white">Onde estamos presentes</h2>
-          <ul class="mt-5 grid grid-cols-2 gap-2">
+          <h2 class="text-h3 text-white">Onde estamos presentes</h2>
+          <p class="mt-2 text-sm text-silver-400">Selecione a sua localidade para pedir orçamento diretamente:</p>
+          <ul class="mt-4 grid grid-cols-2 gap-2">
             {locations.map((location) => (
-              <li class="flex items-center gap-2 rounded-lg border border-white/5 bg-ink-900 px-3 py-2 text-sm text-silver-300">
-                <Icon name="map-pin" size={13} class="shrink-0 text-gold-400" />
-                {location.name}
+              <li>
+                <a
+                  href={`/orcamento/?localidade=${encodeURIComponent(location.name)}`}
+                  class="flex items-center gap-2 rounded-lg border border-white/10 bg-ink-900 px-3 py-2.5 text-sm text-silver-200 transition hover:border-gold-500/60 hover:text-gold-300"
+                >
+                  <Icon name="map-pin" size={13} class="shrink-0 text-gold-400" />
+                  {location.name}
+                </a>
               </li>
             ))}
           </ul>
-          <p class="mt-4 text-xs leading-relaxed text-silver-500">
+          <p class="mt-4 text-xs leading-relaxed text-silver-400">
             Não encontra a sua localidade? Indique-a no pedido de orçamento. Confirmamos a cobertura
             e a eventual deslocação antes de qualquer compromisso.
           </p>

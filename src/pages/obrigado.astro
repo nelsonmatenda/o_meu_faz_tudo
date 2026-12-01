@@ -11,18 +11,14 @@ import { generalWhatsApp } from '@/lib/whatsapp';
   pathname="/obrigado/"
   noindex
 >
-  <section class="relative overflow-hidden bg-ink-950">
-    <div class="absolute inset-0 bg-grid opacity-30" aria-hidden="true"></div>
-    <div class="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-gold-500/10 blur-[110px]" aria-hidden="true"></div>
-
-    <div class="wrap relative flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
-      <span class="flex h-16 w-16 items-center justify-center rounded-full border border-gold-500/40 bg-gold-500/10 text-gold-400">
+  <section class="bg-ink-950">
+    <div class="wrap flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
+      <span class="flex h-16 w-16 items-center justify-center rounded-xl border border-gold-500/40 bg-gold-500/10 text-gold-400">
         <Icon name="check" size={30} />
       </span>
 
-      <p class="eyebrow mt-8">Pedido recebido</p>
-      <h1 class="mt-4 max-w-2xl text-h2 text-white">Obrigado. Vamos tratar do seu pedido.</h1>
-      <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-400">
+      <h1 class="mt-6 max-w-2xl text-h2 text-white">Obrigado. Vamos tratar do seu pedido.</h1>
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-300">
         Recebemos a sua descrição e, se anexou fotografias, elas chegaram corretamente. Entraremos em
         contacto pelo número indicado para esclarecer detalhes e apresentar o orçamento.
       </p>
@@ -36,7 +32,7 @@ import { generalWhatsApp } from '@/lib/whatsapp';
           <div class="card p-4">
             <Icon name={item.icon} size={18} class="text-gold-400" />
             <p class="mt-3 text-sm font-semibold text-white">{item.title}</p>
-            <p class="mt-1 text-xs leading-relaxed text-silver-500">{item.text}</p>
+            <p class="mt-1 text-xs leading-relaxed text-silver-400">{item.text}</p>
           </div>
         ))}
       </div>
@@ -46,19 +42,19 @@ import { generalWhatsApp } from '@/lib/whatsapp';
           href={generalWhatsApp}
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-wa"
+          class="btn btn-gold"
         >
           <Icon name="whatsapp" size={18} />
           Continuar no WhatsApp
         </a>
-        <a href="/" class="btn btn-ghost">
+        <a href="/" class="btn btn-silver">
           Voltar ao início
         </a>
       </div>
 
-      <p class="mt-8 text-xs text-silver-500">
+      <p class="mt-8 text-xs text-silver-400">
         Se precisar de falar imediatamente, ligue para{' '}
-        <a href={`tel:${site.phone}`} class="link-underline text-gold-300">{site.phoneDisplay}</a>.
+        <a href={`tel:${site.phone}`} class="link-underline tabular-nums text-gold-300">{site.phoneDisplay}</a>.
       </p>
     </div>
   </section>

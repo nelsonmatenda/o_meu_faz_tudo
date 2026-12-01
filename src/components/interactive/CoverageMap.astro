@@ -5,7 +5,7 @@ const mapX = (x: number) => 60 + x * 4.8;
 const mapY = (y: number) => 40 + y * 4;
 ---
 
-<div class="relative overflow-hidden rounded-2xl border border-line bg-ink-900">
+<div class="relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-ink-900">
   <svg
     viewBox="0 0 600 480"
     class="h-auto w-full"
@@ -17,20 +17,20 @@ const mapY = (y: number) => 40 + y * 4;
         <path d="M40 0H0V40" fill="none" stroke="#27272A" stroke-width="1" />
       </pattern>
       <radialGradient id="map-glow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#F5B800" stop-opacity="0.16" />
-        <stop offset="100%" stop-color="#F5B800" stop-opacity="0" />
+        <stop offset="0%" stop-color="#E5B429" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#E5B429" stop-opacity="0" />
       </radialGradient>
     </defs>
 
-    <rect width="600" height="480" fill="#0E0E11" />
+    <rect width="600" height="480" fill="#0C0C0F" />
     <rect width="600" height="480" fill="url(#map-grid)" opacity="0.55" />
 
     <circle cx="300" cy="240" r="190" fill="url(#map-glow)" />
-    <circle cx="300" cy="240" r="180" fill="none" stroke="#F5B800" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 8" />
-    <circle cx="300" cy="240" r="120" fill="none" stroke="#F5B800" stroke-opacity="0.18" stroke-width="1" />
-    <circle cx="300" cy="240" r="60" fill="none" stroke="#F5B800" stroke-opacity="0.18" stroke-width="1" />
+    <circle cx="300" cy="240" r="180" fill="none" stroke="#E5B429" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 8" />
+    <circle cx="300" cy="240" r="120" fill="none" stroke="#E5B429" stroke-opacity="0.18" stroke-width="1" />
+    <circle cx="300" cy="240" r="60" fill="none" stroke="#E5B429" stroke-opacity="0.18" stroke-width="1" />
 
-    <text x="300" y="48" text-anchor="middle" fill="#A1A1AA" font-family="Plus Jakarta Sans Variable, sans-serif" font-size="11" letter-spacing="2.5">
+    <text x="300" y="48" text-anchor="middle" fill="#A1A1AA" font-family="Manrope, sans-serif" font-size="11" letter-spacing="2.5">
       RAIO APROXIMADO DE 30 KM
     </text>
 
@@ -44,14 +44,14 @@ const mapY = (y: number) => 40 + y * 4;
       const labelX = location.x > 55 ? cx - 10 : cx + 10;
       return (
         <g>
-          <circle cx={cx} cy={cy} r={isAveiro ? 7 : 4} fill={isAveiro ? '#F5B800' : '#D4AF37'} />
-          {isAveiro && <circle cx={cx} cy={cy} r="14" fill="none" stroke="#F5B800" stroke-opacity="0.45" />}
+          <circle cx={cx} cy={cy} r={isAveiro ? 7 : 4} fill={isAveiro ? '#E5B429' : '#C4961C'} />
+          {isAveiro && <circle cx={cx} cy={cy} r="14" fill="none" stroke="#E5B429" stroke-opacity="0.45" />}
           <text
             x={labelX}
             y={cy + 4}
             text-anchor={anchor}
-            fill={isAveiro ? '#FFFFFF' : '#C0C0C0'}
-            font-family="Plus Jakarta Sans Variable, sans-serif"
+            fill={isAveiro ? '#FFFFFF' : '#E4E4E7'}
+            font-family="Manrope, sans-serif"
             font-size={isAveiro ? 13 : 11}
             font-weight={isAveiro ? 700 : 400}
           >

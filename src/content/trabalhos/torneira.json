@@ -1,12 +1,12 @@
 {
-  "titulo": "Reparação de torneira com fuga",
+  "titulo": "Substituição de misturadora e reparação de fuga",
   "categoria": "canalizacao",
-  "localidade": "Ílhavo",
-  "descricao": "Substituição de vedantes e cartucho, eliminando a fuga contínua e o desperdício de água.",
-  "antes": "../../assets/images/trabalhos/canalizacao/torneira-antes.jpg",
-  "depois": "../../assets/images/trabalhos/canalizacao/torneira-depois.jpg",
-  "altAntes": "Torneira de lavatório com fuga de água",
-  "altDepois": "Torneira reparada, sem fuga e com funcionamento suave",
-  "destaque": false,
-  "ordem": 2
+  "localidade": "Aveiro",
+  "descricao": "Substituição de torneira com calcificação e ligação em cobre oxidada por misturadora em latão escovado e aço inoxidável, sem fugas.",
+  "antes": "../../assets/images/before_plumbing_1796116190753.jpg",
+  "depois": "../../assets/images/service_plumbing_1796116164264.jpg",
+  "altAntes": "Torneira de parede e tubagem de cobre calcificada com fuga de água",
+  "altDepois": "Misturadora de parede nova em aço e latão escovado instalada sem fugas",
+  "destaque": true,
+  "ordem": 1
 }

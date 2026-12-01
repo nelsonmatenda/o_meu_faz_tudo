@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import PageLayout from '@/layouts/PageLayout.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -7,6 +8,7 @@ import Process from '@/components/sections/Process.astro';
 import Coverage from '@/components/sections/Coverage.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
 import { differentiators } from '@/data/differentiators';
+import { aboutPhoto } from '@/data/media';
 import { site } from '@/data/site';
 import { breadcrumbSchema } from '@/lib/seo';
 
@@ -27,78 +29,82 @@ const numeros = [
   title="Sobre o O Meu Faz-Tudo | Reparações em Aveiro"
   heading="Uma equipa, várias especialidades"
   description="Somos uma equipa de manutenção residencial em Aveiro. Resolvemos pequenas e médias intervenções com rigor técnico, orçamento transparente e respeito pelo espaço de cada cliente."
-  eyebrow="Sobre nós"
   pathname="/sobre/"
   breadcrumbs={breadcrumbs}
   ogImage="/og/sobre.jpg"
   schemas={[breadcrumbSchema(breadcrumbs)]}
 >
   <section class="section bg-ink-950">
-    <div class="wrap grid gap-12 lg:grid-cols-[1fr_0.85fr] lg:gap-16">
-      <div class="space-y-6 text-base leading-relaxed text-silver-400">
-        <p class="text-lg text-silver-300">
-          O <strong class="font-semibold text-white">O Meu Faz-Tudo</strong> nasceu de uma ideia
-          simples: reunir num único contacto as reparações que uma casa vai precisando ao longo do
-          ano.
+    <div class="wrap grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16">
+      <div class="space-y-6 text-base leading-relaxed text-silver-300">
+        <p class="text-lg text-white">
+          O <strong class="font-semibold text-gold-400">O Meu Faz-Tudo</strong> nasceu de uma ideia
+          simples: reunir num único contacto as reparações e instalações que uma casa vai precisando
+          ao longo do ano.
         </p>
-        <p>
+        <p class="text-silver-400">
           Em vez de procurar um canalizador, depois um eletricista e, mais tarde, alguém para montar
           um móvel, o cliente fala connosco. Avaliamos o problema, indicamos o que é necessário e
           executamos o trabalho com o cuidado de quem entra numa casa que não é a sua.
         </p>
-        <p>
+        <p class="text-silver-400">
           Trabalhamos em Aveiro e nos concelhos limítrofes, num raio aproximado de
-          {site.radiusKm} quilómetros. A maioria dos pedidos chega por telefone ou WhatsApp e
-          resolve-se com uma visita técnica, orçamento prévio e execução agendada.
+          {site.radiusKm} quilómetros. A maioria dos pedidos chega por formulário, telefone ou
+          WhatsApp e resolve-se com visita técnica, orçamento prévio e execução agendada.
         </p>
-        <p>
+        <p class="text-silver-400">
           Não prometemos o que não conseguimos cumprir. Quando um trabalho exige uma especialidade
           que não dominamos — um projeto de gás, por exemplo — dizemo-lo desde o início e indicamos
           o caminho correto.
         </p>
       </div>
 
-      <div class="grid grid-cols-2 gap-4 self-start">
-        {numeros.map((item) => (
-          <div class="card p-5">
-            <IconBadge icon={item.icon} size="sm" />
-            <p class="mt-4 font-display text-3xl leading-none text-white">{item.valor}</p>
-            <p class="mt-2 text-xs leading-relaxed text-silver-500">{item.label}</p>
-          </div>
-        ))}
+      <div class="space-y-4">
+        <div class="overflow-hidden rounded-[var(--radius-card)] border border-white/15 bg-ink-900">
+          <Image
+            src={aboutPhoto.src}
+            alt={aboutPhoto.alt}
+            widths={[560, 880]}
+            sizes="(min-width: 1024px) 44vw, 100vw"
+            loading="eager"
+            class="aspect-[16/10] w-full object-cover"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          {numeros.map((item) => (
+            <div class="card p-5">
+              <IconBadge icon={item.icon} size="sm" />
+              <p class="mt-4 font-display text-3xl leading-none tabular-nums text-white">{item.valor}</p>
+              <p class="mt-2 text-xs leading-relaxed text-silver-400">{item.label}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section border-y border-white/5 bg-ink-900">
+  <section class="section border-y border-white/10 bg-ink-900">
     <div class="wrap">
       <SectionHeading
-        eyebrow="Os nossos princípios"
         title="Aquilo que não"
         accent="negociamos"
         description="São quatro compromissos simples, que se aplicam a qualquer intervenção, do arranjo de uma torneira a uma remodelação."
       />
 
       <div class="mt-12 grid gap-4 sm:grid-cols-2">
-        {differentiators.map((item, index) => (
+        {differentiators.map((item) => (
           <article class="card p-6">
-            <div class="flex items-center justify-between">
-              <span class="flex h-12 w-12 items-center justify-center rounded-full border border-gold-500/25 bg-gold-500/10 text-gold-400">
-                <Icon name={item.icon} size={22} />
-              </span>
-              <span
-                class="deco-number font-display text-3xl text-white/10"
-                data-number={`0${index + 1}`}
-                aria-hidden="true"
-              ></span>
-            </div>
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg border border-gold-500/30 bg-gold-500/10 text-gold-400">
+              <Icon name={item.icon} size={20} />
+            </span>
             <h3 class="mt-5 text-h3 text-white">{item.title}</h3>
-            <p class="mt-3 text-sm leading-relaxed text-silver-400">{item.text}</p>
+            <p class="mt-2.5 text-sm leading-relaxed text-silver-400">{item.text}</p>
           </article>
         ))}
       </div>
 
-      <div class="mt-8 rounded-2xl border border-gold-500/25 bg-gold-500/[0.06] p-6 sm:p-8">
+      <div class="mt-8 rounded-[var(--radius-card)] border border-gold-500/30 bg-ink-950 p-6 sm:p-8">
         <p class="font-display text-xl uppercase tracking-wide text-white sm:text-2xl">
           “{site.slogan}”
         </p>

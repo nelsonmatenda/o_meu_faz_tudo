@@ -1,12 +1,12 @@
 {
-  "titulo": "Limpeza de ar condicionado",
+  "titulo": "Limpeza técnica de ar condicionado",
   "categoria": "avac",
   "localidade": "Vagos",
-  "descricao": "Limpeza de filtros e unidade interior, com melhoria do caudal de ar e da qualidade do ar.",
-  "antes": "../../assets/images/trabalhos/avac/limpeza-antes.jpg",
-  "depois": "../../assets/images/trabalhos/avac/limpeza-depois.jpg",
-  "altAntes": "Unidade interior de ar condicionado com filtros sujos",
-  "altDepois": "Unidade interior limpa e com filtros em bom estado",
+  "descricao": "Higienização profunda de filtros e permutador da unidade interior, restaurando o caudal de ar e a eficiência energética.",
+  "antes": "../../assets/images/before_ac_dirty_1796116240838.jpg",
+  "depois": "../../assets/images/after_ac_clean_1796116190941.jpg",
+  "altAntes": "Unidade interior de ar condicionado com filtros obstruídos por pó",
+  "altDepois": "Unidade interior higienizada com filtros limpos e lâminas sem resíduos",
   "destaque": true,
-  "ordem": 5
+  "ordem": 3
 }

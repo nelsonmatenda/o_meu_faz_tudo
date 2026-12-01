@@ -10,7 +10,6 @@ interface Props {
 }
 
 const {
-  eyebrow,
   title,
   accent,
   description,
@@ -25,18 +24,12 @@ const alignment = align === 'center' ? 'items-center text-center' : 'items-start
 ---
 
 <div class:list={['flex flex-col gap-4', alignment, className]}>
-  {eyebrow && (
-    <p class="eyebrow flex items-center gap-3">
-      <span class="h-px w-8 bg-gold-500/60" aria-hidden="true"></span>
-      {eyebrow}
-    </p>
-  )}
-  <Tag class="text-h2 max-w-3xl text-balance">
+  <Tag class="text-h2 max-w-3xl text-balance text-white">
     {parts[0]}
     {accent && (
       <>
         {' '}
-        <span class="text-metal">{accent}</span>
+        <span class="text-gold-400">{accent}</span>
       </>
     )}
     {parts[1] && (
@@ -47,7 +40,7 @@ const alignment = align === 'center' ? 'items-center text-center' : 'items-start
     )}
   </Tag>
   {description && (
-    <p class="max-w-2xl text-base leading-relaxed text-silver-400 sm:text-lg">
+    <p class="max-w-2xl text-base leading-relaxed text-silver-300 sm:text-lg">
       {description}
     </p>
   )}
