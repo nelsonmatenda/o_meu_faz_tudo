@@ -6,7 +6,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav aria-label="Trilha de navegação" class="text-xs text-silver-500">
+<nav aria-label="Trilho de navegação" class="text-xs text-silver-500">
   <ol class="flex flex-wrap items-center gap-2">
     {items.map((item, index) => {
       const isLast = index === items.length - 1;
