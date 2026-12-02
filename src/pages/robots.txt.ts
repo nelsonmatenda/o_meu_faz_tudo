@@ -4,7 +4,7 @@ export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://o.meufaztudo.pt');
   const sitemap = new URL('sitemap-index.xml', base);
 
-  const body = `# robots.txt — O Meu Faz-Tudo
+  const body = `# robots.txt - O Meu Faz-Tudo
 User-agent: *
 Allow: /
 Disallow: /obrigado/

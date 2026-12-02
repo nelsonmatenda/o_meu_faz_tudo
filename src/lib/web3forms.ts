@@ -28,7 +28,7 @@ export async function submitLead(payload: LeadPayload): Promise<void> {
     },
     body: JSON.stringify({
       access_key: import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY,
-      subject: `[Orçamento] ${payload.servico} — ${payload.localidade}${payload.urgente ? ' — URGENTE' : ''}`,
+      subject: `[Orçamento] ${payload.servico} - ${payload.localidade}${payload.urgente ? ' - URGENTE' : ''}`,
       from_name: 'Website O Meu Faz-Tudo',
       botcheck: '',
       'Serviço': payload.servico,

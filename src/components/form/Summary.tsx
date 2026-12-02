@@ -7,12 +7,12 @@ interface Props {
 
 export default function Summary({ draft, photoCount }: Props) {
   const rows = [
-    ['Serviço', draft.servico || '—'],
-    ['Localidade', draft.localidade || '—'],
+    ['Serviço', draft.servico || 'Não indicado'],
+    ['Localidade', draft.localidade || 'Não indicado'],
     ['Urgência', draft.urgente ? 'Sim, situação urgente' : 'Não'],
     ['Fotografias', photoCount ? `${photoCount} fotografia(s)` : 'Sem fotografias'],
-    ['Nome', draft.nome || '—'],
-    ['Telemóvel', draft.telemovel || '—'],
+    ['Nome', draft.nome || 'Não indicado'],
+    ['Telemóvel', draft.telemovel || 'Não indicado'],
   ];
 
   return (
