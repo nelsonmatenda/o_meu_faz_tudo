@@ -72,7 +72,7 @@ const description =
                 <p class="mt-5 text-sm leading-relaxed text-silver-400">{servico.data.resumo}</p>
 
                 <ul class="mt-5 grid flex-1 gap-2">
-                  {servico.data.incluidos.slice(0, 3).map((item) => (
+                  {servico.data.incluidos.slice(0, 3).map((item: string) => (
                     <li class="flex items-start gap-2.5 text-sm text-silver-300">
                       <Icon name="check" size={15} class="mt-1 shrink-0 text-gold-400" />
                       <span>{item}</span>
