@@ -1,17 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "o-meu-faz-tudo",
-  "main": "./dist/_worker.js/index.js",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_date": "2026-12-03",
   "assets": {
-    "binding": "ASSETS",
     "directory": "./dist"
-  },
-  "observability": {
-    "enabled": true
   },
   "workers_dev": true,
   "preview_urls": true
