@@ -1,0 +1,12 @@
+{
+  "titulo": "Substituição de vaso sanitário e instalação de autoclismo",
+  "categoria": "canalizacao",
+  "localidade": "Aveiro",
+  "descricao": "Substituição completa de vaso sanitário antigo por modelo suspenso com autoclismo embutido, canalizações refeitas em cobre e vedação perfeita, sem infiltrações.",
+  "antes": "../../assets/images/before_substituição_vaso_sanitario_01.jpg",
+  "depois": "../../assets/images/after_substituição_vaso_sanitario_02.jpg",
+  "altAntes": "Vaso sanitário antigo no chão com autoclismo exterior visível",
+  "altDepois": "Vaso sanitário suspenso branco com autoclismo embutido na parede",
+  "destaque": true,
+  "ordem": 1
+}

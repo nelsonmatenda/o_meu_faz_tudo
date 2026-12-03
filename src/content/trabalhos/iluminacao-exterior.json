@@ -1,0 +1,12 @@
+{
+  "titulo": "Colocação de iluminação exterior e spots",
+  "categoria": "eletricidade",
+  "localidade": "Vagos",
+  "descricao": "Instalação de iluminação exterior com spots embutidos na fachada, cabagem protegida em tubo rígido e interruptor crepuscular para acendimento automático ao anoitecer.",
+  "antes": "../../assets/images/before_colocando_iluminaria_01.jpg",
+  "depois": "../../assets/images/after_before_colocando_iluminaria_02.jpg",
+  "altAntes": "Fachada sem iluminação exterior à noite",
+  "altDepois": "Fachada iluminada com spots de exterior embutidos",
+  "destaque": false,
+  "ordem": 4
+}

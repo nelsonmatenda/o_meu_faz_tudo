@@ -1,0 +1,12 @@
+{
+  "titulo": "Instalação de iluminação de teto em sala",
+  "categoria": "eletricidade",
+  "localidade": "Oliveira do Bairro",
+  "descricao": "Montagem de candeeiro de teto com fiação nova embutida, interruptor de parede e conexões devidamente protegidas na caixa de derivacao.",
+  "antes": "../../assets/images/before_substituição_de_iluminaria_01.jpg",
+  "depois": "../../assets/images/after_substituição_de_iluminaria_02.jpg",
+  "altAntes": "Teto sem iluminação com fios elétricos expostos",
+  "altDepois": "Candeeiro de teto instalado e iluminando a divisão",
+  "destaque": false,
+  "ordem": 3
+}

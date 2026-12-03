@@ -1,0 +1,12 @@
+{
+  "titulo": "Colocação de fio de varral e ponto elétrico",
+  "categoria": "eletricidade",
+  "localidade": "Gafanha da Nazaré",
+  "descricao": "Instalação de ponto elétrico dedicado e fio de varral na zona de serviço, com canalização em tubo, disjuntor próprio e tomada protegida contra humidade.",
+  "antes": "../../assets/images/before_colocando_fio_de_varral_01.jpg",
+  "depois": "../../assets/images/after_colocando_fio_de_varral_02.jpg",
+  "altAntes": "Parede sem ponto elétrico para varral",
+  "altDepois": "Fio de varral e tomada instalados com proteção contra humidade",
+  "destaque": false,
+  "ordem": 5
+}
