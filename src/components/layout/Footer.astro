@@ -106,10 +106,22 @@ const year = new Date().getFullYear();
 
     <div class="mt-6 flex flex-col gap-4 text-xs text-silver-500 sm:flex-row sm:items-center sm:justify-between">
       <p>© {year} {site.legalName}. Todos os direitos reservados.</p>
-      <div class="flex flex-wrap gap-x-5 gap-y-2">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="/privacidade/" class="transition hover:text-gold-300">Política de Privacidade</a>
         <a href="/termos/" class="transition hover:text-gold-300">Termos e Condições</a>
         <a href="/contactos/" class="transition hover:text-gold-300">Contactos</a>
+        <span class="hidden text-white/20 sm:inline" aria-hidden="true">·</span>
+        <p class="text-silver-400">
+          Feito por{' '}
+          <a
+            href="https://matenda.me"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-gold-300 underline decoration-gold-500/45 underline-offset-4 transition hover:text-gold-200 hover:decoration-gold-400"
+          >
+            matenda.me
+          </a>
+        </p>
       </div>
     </div>
   </div>
