@@ -16,6 +16,7 @@ import Field from './Field';
 import Steps from './Steps';
 import PhotoUploader from './PhotoUploader';
 import Summary from './Summary';
+import Toast from '@/components/ui/Toast';
 
 interface Props {
   services: { slug: string; titulo: string; icon: string }[];
@@ -47,6 +48,7 @@ export default function QuoteForm({ services, localities }: Props) {
   const [honeypot, setHoneypot] = useState('');
   const [startedAt, setStartedAt] = useState(0);
   const [submit, setSubmit] = useState<SubmitState>({ status: 'idle' });
+  const [toast, setToast] = useState<{ title: string; description: string } | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const restored = useRef(false);
 
@@ -350,7 +352,14 @@ export default function QuoteForm({ services, localities }: Props) {
       setErrors((previous) => ({ ...previous, ...nextErrors }));
       setStep(stepForError(nextErrors));
       focusFirstError(nextErrors);
+      return;
     }
+
+    setToast({
+      title: 'Pedido iniciado no WhatsApp',
+      description:
+        'A conversa foi aberta com o resumo do orçamento. Pode enviar fotografias diretamente no chat.',
+    });
   };
 
   return (
@@ -628,6 +637,13 @@ export default function QuoteForm({ services, localities }: Props) {
                   href={submit.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    setToast({
+                      title: 'Pedido iniciado no WhatsApp',
+                      description:
+                        'A conversa foi aberta com o resumo do orçamento. Pode enviar fotografias diretamente no chat.',
+                    })
+                  }
                   class="btn btn-wa"
                 >
                   Enviar por WhatsApp
@@ -685,6 +701,13 @@ export default function QuoteForm({ services, localities }: Props) {
           )}
         </div>
       </form>
+
+      <Toast
+        open={Boolean(toast)}
+        title={toast?.title ?? ''}
+        description={toast?.description}
+        onClose={() => setToast(null)}
+      />
     </div>
   );
 }
