@@ -4,65 +4,203 @@ import Icon from '@/components/ui/Icon.astro';
 import { services } from '@/data/services';
 import { site } from '@/data/site';
 import { generalWhatsApp } from '@/lib/whatsapp';
+
+const quickPages = [
+  { label: 'Página inicial', href: '/', icon: 'home' },
+  { label: 'Pedir orçamento', href: '/orcamento/', icon: 'euro' },
+  { label: 'Trabalhos realizados', href: '/trabalhos/', icon: 'camera' },
+  { label: 'Contactos diretos', href: '/contactos/', icon: 'phone' },
+];
 ---
 
 <BaseLayout
-  title="Página não encontrada | O Meu Faz-Tudo"
-  description="A página que procura não existe ou foi movida. Consulte os serviços disponíveis ou fale connosco."
+  title="Página não encontrada (404) | O Meu Faz-Tudo"
+  description="A página que procura não existe ou foi movida. Consulte os serviços disponíveis em Aveiro, peça um orçamento ou fale connosco."
   pathname="/404/"
   noindex
 >
   <section class="bg-ink-950">
-    <div class="wrap grid gap-12 py-20 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:py-28">
-      <div>
-        <p class="font-display text-6xl font-bold leading-none tabular-nums text-gold-400 sm:text-7xl">
-          404
-        </p>
-        <h1 class="mt-4 text-h2 text-white">Esta página não existe.</h1>
-        <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-300">
-          O endereço pode estar incorreto ou a página pode ter sido movida. Não é um problema: o
-          que precisa de resolver continua a ter solução.
-        </p>
+    <div class="wrap py-16 sm:py-20 lg:py-24">
+      <div class="grid gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gold-400">
+            Erro 404 · Endereço não encontrado
+          </p>
 
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="/" class="btn btn-gold">
-            <Icon name="home" size={18} />
-            Voltar ao início
-          </a>
-          <a
-            href={generalWhatsApp}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-silver"
+          <p
+            class="mt-4 font-display text-7xl font-bold leading-none tabular-nums text-gold-400 sm:text-8xl"
+            aria-hidden="true"
           >
-            <Icon name="whatsapp" size={18} class="text-wa-500" />
-            Falar connosco
-          </a>
+            404
+          </p>
+
+          <h1 class="mt-3 text-h2 text-white">Esta página não existe ou mudou de endereço.</h1>
+
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-silver-300">
+            O link pode estar desatualizado ou conter um erro de escrita. Pode regressar à página
+            inicial, pedir um orçamento grátis ou escolher diretamente o serviço de que precisa.
+          </p>
+
+          <div
+            id="route-hint-box"
+            class="mt-6 hidden rounded-xl border border-gold-500/30 bg-gold-500/5 p-4 text-sm text-silver-200"
+          >
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">
+              Sugestão automática
+            </p>
+            <p class="mt-1.5 text-silver-300">
+              O endereço <code id="missing-path" class="rounded bg-ink-850 px-1.5 py-0.5 text-xs text-gold-300" /> não
+              foi encontrado. Talvez procurasse:
+            </p>
+            <a
+              id="suggested-route-link"
+              href="/"
+              class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-gold-300 underline decoration-gold-500/45 underline-offset-4 transition hover:text-gold-200"
+            >
+              <span id="suggested-route-label" />
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="/" class="btn btn-gold">
+              <Icon name="home" size={18} />
+              Voltar ao início
+            </a>
+            <a href="/orcamento/" class="btn btn-silver">
+              <Icon name="euro" size={18} class="text-gold-400" />
+              Pedir orçamento grátis
+            </a>
+            <a
+              href={generalWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost"
+            >
+              <Icon name="whatsapp" size={18} class="text-wa-500" />
+              WhatsApp direto
+            </a>
+          </div>
+
+          <div class="mt-10 border-t border-white/10 pt-6">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-silver-400">
+              Atalhos rápidos
+            </p>
+            <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {quickPages.map((item) => (
+                <a
+                  href={item.href}
+                  class="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-ink-900 px-4 py-3 text-sm font-medium text-silver-200 transition hover:border-gold-500/45 hover:bg-ink-850 hover:text-white"
+                >
+                  <span class="flex items-center gap-2.5">
+                    <Icon name={item.icon} size={16} class="text-gold-400" />
+                    {item.label}
+                  </span>
+                  <Icon name="arrow-right" size={14} class="text-silver-500" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <p class="mt-6 text-xs text-silver-400">
+            Urgência em Aveiro e arredores? Ligue 24H para{' '}
+            <a href={`tel:${site.phone}`} class="link-underline tabular-nums text-gold-300">
+              {site.phoneDisplay}
+            </a>
+            .
+          </p>
         </div>
 
-        <p class="mt-6 text-xs text-silver-400">
-          Ou ligue para <a href={`tel:${site.phone}`} class="link-underline tabular-nums text-gold-300">{site.phoneDisplay}</a>.
-        </p>
-      </div>
+        <aside class="card p-6 sm:p-7">
+          <div class="border-b border-white/10 pb-4">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">
+              Serviços disponíveis
+            </p>
+            <h2 class="mt-1 text-xl text-white">Escolha a área técnica</h2>
+          </div>
 
-      <div class="card p-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">
-          Serviços mais procurados
-        </p>
-        <ul class="mt-4 divide-y divide-white/10">
-          {services.map((service) => (
-            <li>
-              <a
-                href={`/servicos/${service.slug}/`}
-                class="flex items-center justify-between gap-3 py-3 text-sm text-silver-200 transition hover:text-gold-300"
-              >
-                {service.titulo}
-                <Icon name="arrow-right" size={15} class="text-silver-500" />
-              </a>
-            </li>
-          ))}
-        </ul>
+          <ul class="mt-2 divide-y divide-white/10">
+            {services.map((service) => (
+              <li>
+                <a
+                  href={`/servicos/${service.slug}/`}
+                  class="group flex items-start justify-between gap-4 py-4 transition"
+                >
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold-500/25 bg-gold-500/10 text-gold-400 transition group-hover:border-gold-500/60"
+                      aria-hidden="true"
+                    >
+                      <Icon name={service.icon} size={18} />
+                    </span>
+                    <div>
+                      <span class="block text-sm font-semibold text-white transition group-hover:text-gold-300">
+                        {service.titulo}
+                      </span>
+                      <span class="mt-0.5 block text-xs leading-relaxed text-silver-400">
+                        {service.resumo}
+                      </span>
+                    </div>
+                  </div>
+                  <Icon
+                    name="arrow-right"
+                    size={15}
+                    class="mt-1.5 shrink-0 text-silver-500 transition group-hover:translate-x-0.5 group-hover:text-gold-300"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-4 border-t border-white/10 pt-4">
+            <a
+              href="/servicos/"
+              class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-gold-400 transition hover:text-gold-300"
+            >
+              Ver todos os serviços
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (() => {
+      const path = window.location.pathname || '/';
+      if (path === '/404' || path === '/404/' || path === '/404.html') return;
+
+      const box = document.getElementById('route-hint-box');
+      const pathEl = document.getElementById('missing-path');
+      const linkEl = document.getElementById('suggested-route-link');
+      const labelEl = document.getElementById('suggested-route-label');
+      if (!box || !pathEl || !linkEl || !labelEl) return;
+
+      const lower = path.toLowerCase();
+      const routes = [
+        { match: /canaliz|agua|fuga|torneira|esgoto|autoclis/, href: '/servicos/canalizacao/', label: 'Serviço de Canalização' },
+        { match: /eletric|quadro|tomada|disjuntor|luz/, href: '/servicos/eletricidade/', label: 'Serviço de Eletricidade' },
+        { match: /avac|clima|ar-?condicionado|ac\b/, href: '/servicos/avac-climatizacao/', label: 'Serviço de Climatização e AVAC' },
+        { match: /eletro|maquina|termoacumulador|forno|placa/, href: '/servicos/eletrodomesticos/', label: 'Reparação de Eletrodomésticos' },
+        { match: /montag|movel|ikea|suporte|tv|estores/, href: '/servicos/montagens-instalacoes/', label: 'Montagens e Instalações' },
+        { match: /constru|remodel|alvenaria|pintura|obra/, href: '/servicos/construcao-remodelacoes/', label: 'Outros Serviços e Construção' },
+        { match: /orcamen|preco|custo|pedir/, href: '/orcamento/', label: 'Pedir Orçamento Grátis' },
+        { match: /trabalh|portfolio|galeria|antes|depois/, href: '/trabalhos/', label: 'Trabalhos Realizados' },
+        { match: /contact|telefone|whatsapp|morada|aveiro/, href: '/contactos/', label: 'Contactos e Zona de Atuação' },
+        { match: /sobre|empresa|quem-somos/, href: '/sobre/', label: 'Sobre Nós' },
+        { match: /servic/, href: '/servicos/', label: 'Todos os Serviços' },
+      ];
+
+      const match = routes.find((r) => r.match.test(lower)) ?? {
+        href: '/servicos/',
+        label: 'Explorar todos os serviços',
+      };
+
+      pathEl.textContent = path.slice(0, 80);
+      linkEl.setAttribute('href', match.href);
+      labelEl.textContent = match.label;
+      box.classList.remove('hidden');
+    })();
+  </script>
 </BaseLayout>

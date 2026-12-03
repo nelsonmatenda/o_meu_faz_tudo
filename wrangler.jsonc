@@ -3,7 +3,8 @@
   "name": "o-meu-faz-tudo",
   "compatibility_date": "2026-12-03",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "not_found_handling": "404-page"
   },
   "workers_dev": true,
   "preview_urls": true
