@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PhotoItem, QuoteDraft, SubmitState } from '@/types/orcamento';
 import { MAX_FILE_BYTES, MAX_PHOTOS, compressImage, uploadPhoto } from '@/lib/cloudinary';
 import { submitLead } from '@/lib/web3forms';
-import { formatPhone, normalizePhone, validateAll, validateStep, type QuoteErrors } from '@/lib/validation';
+import {
+  formatPhone,
+  normalizePhone,
+  validateAll,
+  validateField,
+  validateStep,
+  validateWhatsApp,
+  type QuoteErrors,
+} from '@/lib/validation';
 import { quoteWhatsAppUrl } from '@/lib/whatsapp';
 import Field from './Field';
 import Steps from './Steps';
@@ -33,6 +41,7 @@ export default function QuoteForm({ services, localities }: Props) {
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<QuoteDraft>(emptyDraft);
   const [errors, setErrors] = useState<QuoteErrors>({});
+  const [touched, setTouched] = useState<Partial<Record<keyof QuoteDraft, boolean>>>({});
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [photoError, setPhotoError] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -54,10 +63,18 @@ export default function QuoteForm({ services, localities }: Props) {
       }
       try {
         const params = new URLSearchParams(window.location.search);
-        const paramLoc = params.get('localidade');
-        const paramServ = params.get('servico');
+        const paramLoc = params.get('localidade')?.trim();
+        const paramServ = params.get('servico')?.trim();
         if (paramLoc) initialDraft.localidade = paramLoc;
-        if (paramServ) initialDraft.servico = paramServ;
+        if (paramServ) {
+          const allOptions = [...services, { slug: 'outro', titulo: 'Não sei / Outro', icon: 'wrench' }];
+          const matched = allOptions.find(
+            (item) =>
+              item.titulo.toLowerCase() === paramServ.toLowerCase() ||
+              item.slug.toLowerCase() === paramServ.toLowerCase(),
+          );
+          if (matched) initialDraft.servico = matched.titulo;
+        }
       } catch {
         // Query string indisponível.
       }
@@ -73,8 +90,21 @@ export default function QuoteForm({ services, localities }: Props) {
   }, [draft]);
 
   const update = <K extends keyof QuoteDraft>(key: K, value: QuoteDraft[K]) => {
-    setDraft((previous) => ({ ...previous, [key]: value }));
-    setErrors((previous) => ({ ...previous, [key]: undefined }));
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    if (touched[key] || errors[key]) {
+      const fieldError = validateField(key, next);
+      setErrors((previous) => ({ ...previous, [key]: fieldError }));
+    }
+    if (submit.status === 'erro') {
+      setSubmit({ status: 'idle' });
+    }
+  };
+
+  const handleBlur = <K extends keyof QuoteDraft>(key: K) => {
+    setTouched((previous) => ({ ...previous, [key]: true }));
+    const fieldError = validateField(key, draft);
+    setErrors((previous) => ({ ...previous, [key]: fieldError }));
   };
 
   const focusFirstError = (nextErrors: QuoteErrors) => {
@@ -106,20 +136,50 @@ export default function QuoteForm({ services, localities }: Props) {
     }, 60);
   };
 
-  const goNext = () => {
+  const goNext = (event?: Event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nextErrors = validateStep(step, draft);
     if (Object.keys(nextErrors).length > 0) {
+      if (step === 1) {
+        setTouched((previous) => ({ ...previous, servico: true }));
+      } else if (step === 2) {
+        setTouched((previous) => ({ ...previous, localidade: true, descricao: true }));
+      }
       setErrors(nextErrors);
       focusFirstError(nextErrors);
       return;
     }
     setErrors({});
+    if (step === 2) {
+      setTouched((previous) => ({
+        ...previous,
+        localidade: false,
+        descricao: false,
+        nome: false,
+        telemovel: false,
+        consentimento: false,
+      }));
+    }
     setStep((current) => Math.min(3, current + 1));
     scrollToForm();
   };
 
-  const goBack = () => {
+  const goBack = (event?: Event) => {
+    event?.preventDefault();
     setErrors({});
+    if (step === 2) {
+      setTouched((previous) => ({ ...previous, localidade: false, descricao: false }));
+    } else if (step === 3) {
+      setTouched((previous) => ({
+        ...previous,
+        localidade: false,
+        descricao: false,
+        nome: false,
+        telemovel: false,
+        consentimento: false,
+      }));
+    }
     setStep((current) => Math.max(1, current - 1));
     scrollToForm();
   };
@@ -177,10 +237,26 @@ export default function QuoteForm({ services, localities }: Props) {
 
   const onSubmit = async (event: Event) => {
     event.preventDefault();
-    if (submit.status === 'enviando') return;
+    if (submit.status === 'enviando' || step < 3) return;
 
     if (honeypot) {
       setSubmit({ status: 'sucesso' });
+      return;
+    }
+
+    const nextErrors = validateAll(draft);
+    if (Object.keys(nextErrors).length > 0) {
+      setTouched({
+        servico: true,
+        localidade: true,
+        descricao: true,
+        nome: true,
+        telemovel: true,
+        consentimento: true,
+      });
+      setErrors(nextErrors);
+      setStep(stepForError(nextErrors));
+      focusFirstError(nextErrors);
       return;
     }
 
@@ -190,14 +266,6 @@ export default function QuoteForm({ services, localities }: Props) {
         mensagem: 'O envio foi demasiado rápido. Verifique os dados e tente novamente.',
         whatsapp: quoteWhatsAppUrl(draft),
       });
-      return;
-    }
-
-    const nextErrors = validateAll(draft);
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      setStep(stepForError(nextErrors));
-      focusFirstError(nextErrors);
       return;
     }
 
@@ -243,6 +311,10 @@ export default function QuoteForm({ services, localities }: Props) {
     try {
       await submitLead({
         ...draft,
+        servico: draft.servico.trim(),
+        localidade: draft.localidade.trim(),
+        descricao: draft.descricao.trim(),
+        nome: draft.nome.trim(),
         telemovel: normalizePhone(draft.telemovel),
         fotos: urls,
         pagina: window.location.pathname,
@@ -258,6 +330,26 @@ export default function QuoteForm({ services, localities }: Props) {
         mensagem: error instanceof Error ? error.message : 'Não foi possível enviar o pedido.',
         whatsapp: quoteWhatsAppUrl(draft),
       });
+    }
+  };
+
+  const whatsappUrl = step === 3 ? quoteWhatsAppUrl(draft) : null;
+
+  const onWhatsAppClick = (event: MouseEvent) => {
+    const nextErrors = validateWhatsApp(draft);
+    if (Object.keys(nextErrors).length > 0 || !whatsappUrl) {
+      event.preventDefault();
+      setTouched((previous) => ({
+        ...previous,
+        servico: true,
+        localidade: true,
+        descricao: true,
+        nome: true,
+        ...(nextErrors.telemovel ? { telemovel: true } : {}),
+      }));
+      setErrors((previous) => ({ ...previous, ...nextErrors }));
+      setStep(stepForError(nextErrors));
+      focusFirstError(nextErrors);
     }
   };
 
@@ -358,6 +450,9 @@ export default function QuoteForm({ services, localities }: Props) {
                 name="localidade"
                 type="text"
                 list="localidades"
+                required
+                minLength={2}
+                maxLength={100}
                 autoComplete="address-level2"
                 placeholder="Ex.: Aveiro, Ílhavo, Vagos…"
                 value={draft.localidade}
@@ -384,6 +479,8 @@ export default function QuoteForm({ services, localities }: Props) {
                 id="descricao"
                 name="descricao"
                 rows={6}
+                required
+                minLength={20}
                 maxLength={1200}
                 placeholder="Ex.: O autoclismo não para de correr desde ontem. Já tentei fechar a torneira de segurança."
                 value={draft.descricao}
@@ -392,7 +489,14 @@ export default function QuoteForm({ services, localities }: Props) {
                 aria-describedby={errors.descricao ? 'descricao-error' : 'descricao-hint'}
                 class={[inputBase, 'resize-y', errors.descricao ? inputErrorClass : ''].join(' ')}
               />
-              <p class="text-right text-xs text-silver-500">{draft.descricao.length}/1200</p>
+              <div class="flex items-center justify-between gap-2 text-xs text-silver-500">
+                <span>
+                  {draft.descricao.trim().length < 20
+                    ? `Mínimo 20 caracteres (${draft.descricao.trim().length}/20)`
+                    : 'Descrição pronta'}
+                </span>
+                <span class="tabular-nums">{draft.descricao.length}/1200</span>
+              </div>
             </Field>
 
             <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-ink-900 p-4">
@@ -430,10 +534,14 @@ export default function QuoteForm({ services, localities }: Props) {
                   id="nome"
                   name="nome"
                   type="text"
+                  required
+                  minLength={2}
+                  maxLength={100}
                   autoComplete="name"
                   placeholder="O seu nome"
                   value={draft.nome}
                   onInput={(event) => update('nome', event.currentTarget.value)}
+                  onBlur={() => handleBlur('nome')}
                   aria-invalid={Boolean(errors.nome)}
                   aria-describedby={errors.nome ? 'nome-error' : undefined}
                   class={[inputBase, errors.nome ? inputErrorClass : ''].join(' ')}
@@ -451,11 +559,14 @@ export default function QuoteForm({ services, localities }: Props) {
                   id="telemovel"
                   name="telemovel"
                   type="tel"
+                  required
                   inputMode="tel"
                   autoComplete="tel"
+                  maxLength={15}
                   placeholder="912 345 678"
                   value={draft.telemovel}
                   onInput={(event) => update('telemovel', formatPhone(event.currentTarget.value))}
+                  onBlur={() => handleBlur('telemovel')}
                   aria-invalid={Boolean(errors.telemovel)}
                   aria-describedby={errors.telemovel ? 'telemovel-error' : 'telemovel-hint'}
                   class={[inputBase, errors.telemovel ? inputErrorClass : ''].join(' ')}
@@ -463,13 +574,22 @@ export default function QuoteForm({ services, localities }: Props) {
               </Field>
             </div>
 
-            <label class="flex cursor-pointer items-start gap-3 text-sm text-silver-400">
+            <label
+              class={[
+                'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm text-silver-400 transition',
+                errors.consentimento ? 'border-red-400/50 bg-red-500/5' : 'border-transparent',
+              ].join(' ')}
+            >
               <input
                 id="consentimento"
                 name="consentimento"
                 type="checkbox"
+                required
                 checked={draft.consentimento}
-                onChange={(event) => update('consentimento', event.currentTarget.checked)}
+                onChange={(event) => {
+                  setTouched((previous) => ({ ...previous, consentimento: true }));
+                  update('consentimento', event.currentTarget.checked);
+                }}
                 aria-invalid={Boolean(errors.consentimento)}
                 aria-describedby={errors.consentimento ? 'consentimento-error' : undefined}
                 class="mt-0.5 h-5 w-5 shrink-0 rounded border-white/20 bg-ink-950 text-gold-500 focus:ring-gold-500/30"
@@ -503,14 +623,16 @@ export default function QuoteForm({ services, localities }: Props) {
             <p class="text-sm font-semibold text-red-200">Não foi possível enviar o pedido.</p>
             <p class="mt-1 text-sm text-red-200/80">{submit.mensagem}</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <a
-                href={submit.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-wa"
-              >
-                Enviar por WhatsApp
-              </a>
+              {submit.whatsapp && (
+                <a
+                  href={submit.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-wa"
+                >
+                  Enviar por WhatsApp
+                </a>
+              )}
               <button type="button" onClick={() => setSubmit({ status: 'idle' })} class="btn btn-ghost">
                 Tentar novamente
               </button>
@@ -540,9 +662,10 @@ export default function QuoteForm({ services, localities }: Props) {
             )}
             {step === 3 && (
               <a
-                href={quoteWhatsAppUrl(draft)}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={whatsappUrl ?? '#formulario'}
+                target={whatsappUrl ? '_blank' : undefined}
+                rel={whatsappUrl ? 'noopener noreferrer' : undefined}
+                onClick={onWhatsAppClick}
                 class="btn btn-wa"
               >
                 Prefiro o WhatsApp
@@ -551,12 +674,12 @@ export default function QuoteForm({ services, localities }: Props) {
           </div>
 
           {step < 3 ? (
-            <button type="button" onClick={goNext} class="btn btn-gold">
+            <button key="btn-next" type="button" onClick={goNext} class="btn btn-gold">
               Continuar
               <span aria-hidden="true">→</span>
             </button>
           ) : (
-            <button type="submit" class="btn btn-gold" disabled={submit.status === 'enviando'}>
+            <button key="btn-submit" type="submit" class="btn btn-gold" disabled={submit.status === 'enviando'}>
               {submit.status === 'enviando' ? 'A enviar…' : 'Enviar pedido'}
             </button>
           )}

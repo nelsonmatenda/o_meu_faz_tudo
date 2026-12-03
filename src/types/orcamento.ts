@@ -21,4 +21,4 @@ export type SubmitState =
   | { status: 'idle' }
   | { status: 'enviando'; etapa: string; progresso?: number }
   | { status: 'sucesso' }
-  | { status: 'erro'; mensagem: string; whatsapp: string };
+  | { status: 'erro'; mensagem: string; whatsapp: string | null };
