@@ -12,6 +12,8 @@ import {
   type QuoteErrors,
 } from '@/lib/validation';
 import { quoteWhatsAppUrl } from '@/lib/whatsapp';
+import { sanitizeInput, sanitizeQuoteDraft } from '@/lib/sanitize';
+import { geolocationErrorMessage, reverseGeocodeLocality } from '@/lib/geolocation';
 import Field from './Field';
 import Steps from './Steps';
 import PhotoUploader from './PhotoUploader';
@@ -24,6 +26,9 @@ interface Props {
 }
 
 const STORAGE_KEY = 'omft:orcamento';
+const MIN_DESCRIPTION_LENGTH = 20;
+const MAX_DESCRIPTION_LENGTH = 1200;
+const NEAR_LIMIT_THRESHOLD = 120;
 const emptyDraft: QuoteDraft = {
   servico: '',
   localidade: '',
@@ -38,6 +43,15 @@ const inputBase =
   'w-full rounded-lg border border-white/10 bg-ink-900 px-4 py-3 text-sm text-white placeholder:text-silver-500 transition focus:border-gold-500/60 focus:outline-none focus:ring-2 focus:ring-gold-500/20';
 const inputErrorClass = 'border-red-400/60 focus:border-red-400 focus:ring-red-400/20';
 
+const fieldMeta: { key: keyof QuoteDraft; label: string; step: number }[] = [
+  { key: 'servico', label: 'Serviço pretendido', step: 1 },
+  { key: 'localidade', label: 'Localidade ou freguesia', step: 2 },
+  { key: 'descricao', label: 'Descrição da situação', step: 2 },
+  { key: 'nome', label: 'Nome', step: 3 },
+  { key: 'telemovel', label: 'Telemóvel / WhatsApp', step: 3 },
+  { key: 'consentimento', label: 'Política de Privacidade', step: 3 },
+];
+
 export default function QuoteForm({ services, localities }: Props) {
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<QuoteDraft>(emptyDraft);
@@ -48,7 +62,9 @@ export default function QuoteForm({ services, localities }: Props) {
   const [honeypot, setHoneypot] = useState('');
   const [startedAt, setStartedAt] = useState(0);
   const [submit, setSubmit] = useState<SubmitState>({ status: 'idle' });
-  const [toast, setToast] = useState<{ title: string; description: string } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [geoFeedback, setGeoFeedback] = useState<{ type: 'info' | 'error'; text: string } | null>(null);
+  const [toast, setToast] = useState<{ title: string; description: string; variant?: 'whatsapp' | 'gold' } | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const restored = useRef(false);
 
@@ -57,16 +73,39 @@ export default function QuoteForm({ services, localities }: Props) {
       restored.current = true;
       setStartedAt(Date.now());
       let initialDraft: QuoteDraft = { ...emptyDraft };
+      let restoredStep = 1;
+
       try {
-        const raw = sessionStorage.getItem(STORAGE_KEY);
-        if (raw) initialDraft = { ...initialDraft, ...(JSON.parse(raw) as Partial<QuoteDraft>) };
+        const raw = localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as
+            | { draft?: Partial<QuoteDraft>; step?: unknown }
+            | Partial<QuoteDraft>;
+
+          const storedDraft =
+            parsed && typeof parsed === 'object' && 'draft' in parsed && parsed.draft
+              ? parsed.draft
+              : (parsed as Partial<QuoteDraft>);
+
+          initialDraft = sanitizeQuoteDraft({
+            ...initialDraft,
+            ...storedDraft,
+          });
+
+          const rawStep =
+            parsed && typeof parsed === 'object' && 'step' in parsed ? parsed.step : undefined;
+          if (typeof rawStep === 'number' && Number.isInteger(rawStep)) {
+            restoredStep = Math.min(3, Math.max(1, rawStep));
+          }
+        }
       } catch {
         // Rascunho inválido: ignora.
       }
+
       try {
         const params = new URLSearchParams(window.location.search);
-        const paramLoc = params.get('localidade')?.trim();
-        const paramServ = params.get('servico')?.trim();
+        const paramLoc = sanitizeInput(params.get('localidade'), { maxLength: 100 });
+        const paramServ = sanitizeInput(params.get('servico'), { maxLength: 100 });
         if (paramLoc) initialDraft.localidade = paramLoc;
         if (paramServ) {
           const allOptions = [...services, { slug: 'outro', titulo: 'Não sei / Outro', icon: 'wrench' }];
@@ -80,16 +119,39 @@ export default function QuoteForm({ services, localities }: Props) {
       } catch {
         // Query string indisponível.
       }
+
+      if (restoredStep >= 2 && Object.keys(validateStep(1, initialDraft)).length > 0) {
+        restoredStep = 1;
+      } else if (restoredStep >= 3 && Object.keys(validateStep(2, initialDraft)).length > 0) {
+        restoredStep = 2;
+      }
+
       setDraft(initialDraft);
+      setStep(restoredStep);
       return;
     }
 
+    const isEmptyDraft =
+      !draft.servico &&
+      !draft.localidade &&
+      !draft.descricao &&
+      !draft.urgente &&
+      !draft.nome &&
+      !draft.telemovel &&
+      !draft.consentimento &&
+      step === 1;
+
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      if (isEmptyDraft) {
+        localStorage.removeItem(STORAGE_KEY);
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, step }));
+      }
+      sessionStorage.removeItem(STORAGE_KEY);
     } catch {
       // Armazenamento indisponível: o formulário continua a funcionar.
     }
-  }, [draft]);
+  }, [draft, step]);
 
   const update = <K extends keyof QuoteDraft>(key: K, value: QuoteDraft[K]) => {
     const next = { ...draft, [key]: value };
@@ -98,6 +160,9 @@ export default function QuoteForm({ services, localities }: Props) {
       const fieldError = validateField(key, next);
       setErrors((previous) => ({ ...previous, [key]: fieldError }));
     }
+    if (key === 'localidade' && geoFeedback) {
+      setGeoFeedback(null);
+    }
     if (submit.status === 'erro') {
       setSubmit({ status: 'idle' });
     }
@@ -105,24 +170,33 @@ export default function QuoteForm({ services, localities }: Props) {
 
   const handleBlur = <K extends keyof QuoteDraft>(key: K) => {
     setTouched((previous) => ({ ...previous, [key]: true }));
-    const fieldError = validateField(key, draft);
+    let nextDraft = draft;
+    if (key === 'nome') {
+      const sanitizedName = sanitizeInput(draft.nome, { maxLength: 100 });
+      if (sanitizedName !== draft.nome) {
+        nextDraft = { ...draft, nome: sanitizedName };
+        setDraft(nextDraft);
+      }
+    }
+    const fieldError = validateField(key, nextDraft);
     setErrors((previous) => ({ ...previous, [key]: fieldError }));
   };
 
   const focusFirstError = (nextErrors: QuoteErrors) => {
-    const order: (keyof QuoteDraft)[] = [
-      'servico',
-      'localidade',
-      'descricao',
-      'nome',
-      'telemovel',
-      'consentimento',
-    ];
-    const first = order.find((key) => nextErrors[key]);
+    const first = fieldMeta.find(({ key }) => nextErrors[key]);
     if (!first) return;
 
     requestAnimationFrame(() => {
-      document.getElementById(first)?.focus();
+      document.getElementById(first.key)?.focus();
+    });
+  };
+
+  const jumpToField = (field: keyof QuoteDraft, targetStep: number) => {
+    setStep(targetStep);
+    requestAnimationFrame(() => {
+      const element = document.getElementById(field);
+      element?.focus();
+      element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   };
 
@@ -183,6 +257,107 @@ export default function QuoteForm({ services, localities }: Props) {
       }));
     }
     setStep((current) => Math.max(1, current - 1));
+    scrollToForm();
+  };
+
+  const detectLocation = (event: Event) => {
+    event.preventDefault();
+    if (locating) return;
+
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setGeoFeedback({
+        type: 'error',
+        text: 'O seu navegador não suporta geolocalização. Escreva a localidade manualmente.',
+      });
+      return;
+    }
+
+    setLocating(true);
+    setGeoFeedback(null);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const suggested = await reverseGeocodeLocality(latitude, longitude);
+        setLocating(false);
+
+        if (!suggested) {
+          setGeoFeedback({
+            type: 'error',
+            text: 'Não foi possível identificar a cidade ou região. Escreva a localidade manualmente.',
+          });
+          return;
+        }
+
+        const nextDraft = { ...draft, localidade: suggested };
+        setDraft(nextDraft);
+        setErrors((previous) => ({ ...previous, localidade: validateField('localidade', nextDraft) }));
+        setGeoFeedback({
+          type: 'info',
+          text: `Localização sugerida: ${suggested}. Pode editar se necessário.`,
+        });
+      },
+      (error) => {
+        setLocating(false);
+        setGeoFeedback({
+          type: 'error',
+          text: geolocationErrorMessage(error.code),
+        });
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 8000,
+        maximumAge: 300000,
+      },
+    );
+  };
+
+  const hasFormData = Boolean(
+    draft.servico ||
+      draft.localidade ||
+      draft.descricao ||
+      draft.urgente ||
+      draft.nome ||
+      draft.telemovel ||
+      draft.consentimento ||
+      photos.length > 0 ||
+      step > 1 ||
+      Object.keys(errors).length > 0 ||
+      photoError,
+  );
+
+  const resetForm = (event?: Event) => {
+    event?.preventDefault();
+    if (submit.status === 'enviando') return;
+
+    for (const photo of photos) {
+      URL.revokeObjectURL(photo.preview);
+    }
+
+    setDraft({ ...emptyDraft });
+    setPhotos([]);
+    setPhotoError('');
+    setErrors({});
+    setTouched({});
+    setHoneypot('');
+    setSubmit({ status: 'idle' });
+    setLocating(false);
+    setGeoFeedback(null);
+    setStartedAt(Date.now());
+    setStep(1);
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Armazenamento indisponível.
+    }
+
+    setToast({
+      title: 'Formulário limpo',
+      description: 'Todos os campos foram repostos para iniciar um novo pedido.',
+      variant: 'gold',
+    });
     scrollToForm();
   };
 
@@ -311,19 +486,21 @@ export default function QuoteForm({ services, localities }: Props) {
     setSubmit({ status: 'enviando', etapa: 'A enviar o pedido…' });
 
     try {
+      const cleanDraft = sanitizeQuoteDraft(draft);
       await submitLead({
-        ...draft,
-        servico: draft.servico.trim(),
-        localidade: draft.localidade.trim(),
-        descricao: draft.descricao.trim(),
-        nome: draft.nome.trim(),
-        telemovel: normalizePhone(draft.telemovel),
+        ...cleanDraft,
+        telemovel: normalizePhone(cleanDraft.telemovel),
         fotos: urls,
         pagina: window.location.pathname,
         fotosFalhadas: failed,
       });
 
-      sessionStorage.removeItem(STORAGE_KEY);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Armazenamento indisponível.
+      }
       setSubmit({ status: 'sucesso' });
       window.location.assign('/obrigado/');
     } catch (error) {
@@ -364,18 +541,80 @@ export default function QuoteForm({ services, localities }: Props) {
 
   return (
     <div ref={formRef} id="formulario" class="card scroll-mt-24 p-5 sm:p-8">
-      <div class="flex flex-col gap-2 border-b border-white/10 pb-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-400">Pedido de orçamento</p>
-        <h2 class="text-2xl text-white">Três passos. Sem compromisso.</h2>
-        <p class="text-sm text-silver-400">
-          Quanto mais detalhes fornecer, mais precisa será a nossa resposta. Os campos assinalados são
-          obrigatórios.
-        </p>
+      <div class="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex flex-col gap-2">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-400">Pedido de orçamento</p>
+          <h2 class="text-2xl text-white">Três passos. Sem compromisso.</h2>
+          <p class="text-sm text-silver-400">
+            Quanto mais detalhes fornecer, mais precisa será a nossa resposta. Os campos assinalados são
+            obrigatórios.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={resetForm}
+          disabled={!hasFormData || submit.status === 'enviando'}
+          class="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-silver-300 transition hover:border-gold-500/50 hover:text-gold-300 disabled:pointer-events-none disabled:opacity-40"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Limpar formulário
+        </button>
       </div>
 
       <div class="mt-6">
         <Steps step={step} />
       </div>
+
+      {(() => {
+        const activeErrors = fieldMeta
+          .filter(({ key }) => Boolean(errors[key]))
+          .map((meta) => ({ ...meta, message: errors[meta.key]! }));
+
+        if (activeErrors.length === 0) return null;
+
+        return (
+          <div
+            id="error-summary"
+            role="alert"
+            aria-labelledby="error-summary-title"
+            class="mt-6 rounded-xl border border-red-400/35 bg-red-500/10 p-4"
+          >
+            <p id="error-summary-title" class="text-sm font-semibold text-red-200">
+              {activeErrors.length === 1
+                ? 'Existe 1 campo que precisa de correção:'
+                : `Existem ${activeErrors.length} campos que precisam de correção:`}
+            </p>
+            <ul class="mt-2.5 space-y-1.5">
+              {activeErrors.map((item) => (
+                <li key={item.key} class="flex items-start gap-2 text-xs text-red-100">
+                  <span class="mt-0.5 text-red-300" aria-hidden="true">•</span>
+                  <button
+                    type="button"
+                    onClick={() => jumpToField(item.key, item.step)}
+                    class="text-left underline decoration-red-300/60 underline-offset-4 transition hover:text-white hover:decoration-white"
+                  >
+                    <span class="font-semibold">{item.label}:</span> {item.message}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
 
       <form onSubmit={onSubmit} noValidate class="mt-8">
         <div class="hidden" aria-hidden="true">
@@ -453,23 +692,72 @@ export default function QuoteForm({ services, localities }: Props) {
               required
               error={errors.localidade}
               hint="Indique a cidade, vila ou freguesia onde se encontra o imóvel."
+              tooltip="Atendemos Aveiro e concelhos num raio aproximado de 30 km (ex.: Ílhavo, Vagos, Oliveira do Bairro). Escreva pelo menos 2 letras da cidade ou freguesia."
             >
-              <input
-                id="localidade"
-                name="localidade"
-                type="text"
-                list="localidades"
-                required
-                minLength={2}
-                maxLength={100}
-                autoComplete="address-level2"
-                placeholder="Ex.: Aveiro, Ílhavo, Vagos…"
-                value={draft.localidade}
-                onInput={(event) => update('localidade', event.currentTarget.value)}
-                aria-invalid={Boolean(errors.localidade)}
-                aria-describedby={errors.localidade ? 'localidade-error' : 'localidade-hint'}
-                class={[inputBase, errors.localidade ? inputErrorClass : ''].join(' ')}
-              />
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                <input
+                  id="localidade"
+                  name="localidade"
+                  type="text"
+                  list="localidades"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  autoComplete="address-level2"
+                  placeholder="Ex.: Aveiro, Ílhavo ou Gafanha da Nazaré (cidade ou freguesia)"
+                  value={draft.localidade}
+                  onInput={(event) => update('localidade', event.currentTarget.value)}
+                  aria-invalid={Boolean(errors.localidade)}
+                  aria-describedby={errors.localidade ? 'localidade-error' : 'localidade-hint'}
+                  class={[inputBase, 'flex-1', errors.localidade ? inputErrorClass : ''].join(' ')}
+                />
+                <button
+                  type="button"
+                  onClick={detectLocation}
+                  disabled={locating}
+                  class="btn btn-silver shrink-0 whitespace-nowrap px-4 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {locating ? (
+                    <span
+                      class="h-4 w-4 animate-spin rounded-full border-2 border-silver-400/30 border-t-gold-400"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="text-gold-400"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M12 2v3" />
+                      <path d="M12 19v3" />
+                      <path d="M2 12h3" />
+                      <path d="M19 12h3" />
+                      <circle cx="12" cy="12" r="7" />
+                    </svg>
+                  )}
+                  <span>{locating ? 'A localizar…' : 'Usar localização'}</span>
+                </button>
+              </div>
+              {geoFeedback && (
+                <p
+                  class={[
+                    'text-xs font-medium',
+                    geoFeedback.type === 'error' ? 'text-red-300' : 'text-gold-300',
+                  ].join(' ')}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {geoFeedback.text}
+                </p>
+              )}
               <datalist id="localidades">
                 {localities.map((locality) => (
                   <option value={locality} />
@@ -483,29 +771,79 @@ export default function QuoteForm({ services, localities }: Props) {
               required
               error={errors.descricao}
               hint="Explique o que se passa, o tipo de equipamento e há quanto tempo ocorre."
+              tooltip="Para um orçamento rigoroso, inclua o tipo de avaria ou instalação, a divisão da casa, marca/modelo se aplicável e há quanto tempo ocorre (entre 20 e 1200 caracteres)."
             >
-              <textarea
-                id="descricao"
-                name="descricao"
-                rows={6}
-                required
-                minLength={20}
-                maxLength={1200}
-                placeholder="Ex.: O autoclismo não para de correr desde ontem. Já tentei fechar a torneira de segurança."
-                value={draft.descricao}
-                onInput={(event) => update('descricao', event.currentTarget.value)}
-                aria-invalid={Boolean(errors.descricao)}
-                aria-describedby={errors.descricao ? 'descricao-error' : 'descricao-hint'}
-                class={[inputBase, 'resize-y', errors.descricao ? inputErrorClass : ''].join(' ')}
-              />
-              <div class="flex items-center justify-between gap-2 text-xs text-silver-500">
-                <span>
-                  {draft.descricao.trim().length < 20
-                    ? `Mínimo 20 caracteres (${draft.descricao.trim().length}/20)`
-                    : 'Descrição pronta'}
-                </span>
-                <span class="tabular-nums">{draft.descricao.length}/1200</span>
-              </div>
+              {(() => {
+                const charCount = draft.descricao.length;
+                const trimmedCount = draft.descricao.trim().length;
+                const remaining = MAX_DESCRIPTION_LENGTH - charCount;
+                const isUnderMin = trimmedCount > 0 && trimmedCount < MIN_DESCRIPTION_LENGTH;
+                const isAtLimit = remaining <= 0;
+                const isNearLimit = !isAtLimit && remaining <= NEAR_LIMIT_THRESHOLD;
+
+                const statusText =
+                  charCount === 0
+                    ? `Mínimo ${MIN_DESCRIPTION_LENGTH} caracteres`
+                    : trimmedCount < MIN_DESCRIPTION_LENGTH
+                      ? `Faltam ${MIN_DESCRIPTION_LENGTH - trimmedCount} caracteres para o mínimo`
+                      : isAtLimit
+                        ? `Limite máximo de ${MAX_DESCRIPTION_LENGTH} caracteres atingido`
+                        : isNearLimit
+                          ? `Restam ${remaining} caracteres`
+                          : 'Descrição pronta';
+
+                const countTone = isAtLimit
+                  ? 'text-red-300'
+                  : isNearLimit
+                    ? 'text-gold-400'
+                    : isUnderMin
+                      ? 'text-silver-400'
+                      : 'text-silver-500';
+
+                return (
+                  <>
+                    <textarea
+                      id="descricao"
+                      name="descricao"
+                      rows={6}
+                      required
+                      minLength={MIN_DESCRIPTION_LENGTH}
+                      maxLength={MAX_DESCRIPTION_LENGTH}
+                      placeholder="Ex.: O autoclismo da casa de banho não para de correr desde ontem; já fechei a torneira de segurança (mín. 20 caracteres)."
+                      value={draft.descricao}
+                      onInput={(event) => update('descricao', event.currentTarget.value)}
+                      aria-invalid={Boolean(errors.descricao)}
+                      aria-describedby={`${errors.descricao ? 'descricao-error' : 'descricao-hint'} descricao-counter`}
+                      class={[inputBase, 'resize-y', errors.descricao ? inputErrorClass : ''].join(' ')}
+                    />
+                    <div id="descricao-counter" class="space-y-1.5 pt-0.5">
+                      <progress
+                        value={charCount}
+                        max={MAX_DESCRIPTION_LENGTH}
+                        aria-hidden="true"
+                        class={[
+                          'block h-1 w-full appearance-none overflow-hidden rounded-full bg-white/10 [&::-webkit-progress-bar]:bg-white/10 [&::-webkit-progress-value]:transition-all [&::-webkit-progress-value]:duration-150 [&::-moz-progress-bar]:transition-all',
+                          isAtLimit
+                            ? '[&::-webkit-progress-value]:bg-red-400 [&::-moz-progress-bar]:bg-red-400'
+                            : isNearLimit
+                              ? '[&::-webkit-progress-value]:bg-gold-500 [&::-moz-progress-bar]:bg-gold-500'
+                              : trimmedCount >= MIN_DESCRIPTION_LENGTH
+                                ? '[&::-webkit-progress-value]:bg-gold-500/70 [&::-moz-progress-bar]:bg-gold-500/70'
+                                : '[&::-webkit-progress-value]:bg-silver-400/50 [&::-moz-progress-bar]:bg-silver-400/50',
+                        ].join(' ')}
+                      />
+                      <div class={`flex items-center justify-between gap-2 text-xs ${countTone}`}>
+                        <span aria-live={isNearLimit || isAtLimit ? 'polite' : 'off'}>
+                          {statusText}
+                        </span>
+                        <span class="tabular-nums font-medium">
+                          {charCount}/{MAX_DESCRIPTION_LENGTH}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
             </Field>
 
             <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-ink-900 p-4">
@@ -538,7 +876,13 @@ export default function QuoteForm({ services, localities }: Props) {
         {step === 3 && (
           <div class="space-y-6">
             <div class="grid gap-5 sm:grid-cols-2">
-              <Field id="nome" label="Nome" required error={errors.nome}>
+              <Field
+                id="nome"
+                label="Nome"
+                required
+                error={errors.nome}
+                tooltip="Indique pelo menos o primeiro e último nome usando apenas letras (mínimo 2 caracteres). Será usado para identificar o seu pedido."
+              >
                 <input
                   id="nome"
                   name="nome"
@@ -547,7 +891,7 @@ export default function QuoteForm({ services, localities }: Props) {
                   minLength={2}
                   maxLength={100}
                   autoComplete="name"
-                  placeholder="O seu nome"
+                  placeholder="Ex.: João Silva (primeiro e último nome)"
                   value={draft.nome}
                   onInput={(event) => update('nome', event.currentTarget.value)}
                   onBlur={() => handleBlur('nome')}
@@ -563,6 +907,7 @@ export default function QuoteForm({ services, localities }: Props) {
                 required
                 error={errors.telemovel}
                 hint="Usamos este contacto apenas para responder ao pedido."
+                tooltip="Introduza um número português válido com 9 dígitos começado por 9 (telemóvel) ou 2 (rede fixa). Os espaços são formatados automaticamente."
               >
                 <input
                   id="telemovel"
@@ -572,7 +917,7 @@ export default function QuoteForm({ services, localities }: Props) {
                   inputMode="tel"
                   autoComplete="tel"
                   maxLength={15}
-                  placeholder="912 345 678"
+                  placeholder="Ex.: 912 345 678 (9 dígitos nacionais)"
                   value={draft.telemovel}
                   onInput={(event) => update('telemovel', formatPhone(event.currentTarget.value))}
                   onBlur={() => handleBlur('telemovel')}
@@ -706,6 +1051,7 @@ export default function QuoteForm({ services, localities }: Props) {
         open={Boolean(toast)}
         title={toast?.title ?? ''}
         description={toast?.description}
+        variant={toast?.variant}
         onClose={() => setToast(null)}
       />
     </div>

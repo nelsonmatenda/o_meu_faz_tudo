@@ -1,29 +1,20 @@
 import { site } from '@/data/site';
+import { sanitizeInput, sanitizeQuoteDraft } from '@/lib/sanitize';
 import { validateWhatsApp } from '@/lib/validation';
 import type { QuoteDraft } from '@/types/orcamento';
 
 export function whatsappUrl(message: string): string {
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+  const cleanPhone = site.whatsapp.replace(/\D/g, '');
+  const cleanMessage = sanitizeInput(message, { multiline: true, maxLength: 1500 });
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(cleanMessage)}`;
 }
 
 export const generalWhatsApp = whatsappUrl(
   'Bom dia. Gostaria de solicitar um orçamento para uma reparação. Obrigado.',
 );
 
-function toNormalizedDraft(draft: Partial<QuoteDraft>): QuoteDraft {
-  return {
-    servico: draft.servico?.trim() ?? '',
-    localidade: draft.localidade?.trim() ?? '',
-    descricao: draft.descricao?.trim() ?? '',
-    urgente: Boolean(draft.urgente),
-    nome: draft.nome?.trim() ?? '',
-    telemovel: draft.telemovel?.trim() ?? '',
-    consentimento: Boolean(draft.consentimento),
-  };
-}
-
 export function quoteWhatsAppMessage(draft: Partial<QuoteDraft>): string {
-  const clean = toNormalizedDraft(draft);
+  const clean = sanitizeQuoteDraft(draft);
   const lines = [
     'Bom dia. Gostaria de solicitar um orçamento.',
     clean.servico ? `Serviço: ${clean.servico}` : '',
@@ -38,7 +29,7 @@ export function quoteWhatsAppMessage(draft: Partial<QuoteDraft>): string {
 }
 
 export function quoteWhatsAppUrl(draft: Partial<QuoteDraft>): string | null {
-  const clean = toNormalizedDraft(draft);
+  const clean = sanitizeQuoteDraft(draft);
   const errors = validateWhatsApp(clean);
   if (Object.keys(errors).length > 0) {
     return null;
