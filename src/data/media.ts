@@ -33,7 +33,7 @@ export const servicePhotos: Record<string, MediaAsset> = {
   },
   'avac-climatizacao': {
     src: serviceHvac,
-    alt: 'Unidade de ar condicionado preto mate e manómetro técnico de diagnóstico AVAC',
+    alt: 'Unidade de ar condicionado preto mate e manómetro técnico de diagnóstico',
   },
   eletrodomesticos: {
     src: serviceAppliances,

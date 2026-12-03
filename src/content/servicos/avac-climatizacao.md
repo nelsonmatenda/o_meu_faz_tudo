@@ -1,5 +1,5 @@
 ---
-titulo: AVAC e Climatização
+titulo: Climatização
 slug: avac-climatizacao
 icone: snowflake
 ordem: 3

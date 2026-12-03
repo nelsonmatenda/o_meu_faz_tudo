@@ -4,7 +4,7 @@ export const site = {
   slogan: 'O problema é seu, mas a solução é nossa.',
   tagline: 'Repara. Instala. Resolve.',
   description:
-    'Manutenção residencial, reparações técnicas e assistência 24H em Aveiro e arredores. Canalização, eletricidade, AVAC, eletrodomésticos e montagens.',
+    'Manutenção residencial, reparações técnicas e assistência 24H em Aveiro e arredores. Canalização, eletricidade, eletrodomésticos e montagens.',
   url: import.meta.env.PUBLIC_SITE_URL || 'https://o.meufaztudo.pt',
   phone: import.meta.env.PUBLIC_PHONE || '+351914019917',
   phoneDisplay: '914 019 917',

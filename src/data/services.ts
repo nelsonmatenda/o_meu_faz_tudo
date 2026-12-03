@@ -22,7 +22,7 @@ export const services: ServiceLink[] = [
   },
   {
     slug: 'avac-climatizacao',
-    titulo: 'AVAC e Climatização',
+    titulo: 'Climatização',
     icon: 'snowflake',
     resumo:
       'Diagnóstico, reparação, limpeza e montagem de equipamentos de ar condicionado.',

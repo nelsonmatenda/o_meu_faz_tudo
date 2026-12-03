@@ -1,48 +1,41 @@
-import sharp from 'sharp';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { Resvg } = require('@resvg/resvg-js');
 import { mkdir, writeFile } from 'node:fs/promises';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
 
-const mark = (size = 64) => `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}">
-  <rect width="64" height="64" rx="14" fill="#0B0B0D"/>
-  <path d="M32 12.5 51 28v23.5H13V28Z" fill="#F5B800"/>
-  <path d="M23.5 44.5 40.5 27.5M23.5 27.5l17 17" stroke="#0B0B0D" stroke-width="4.2" stroke-linecap="round"/>
-</svg>`;
+// Logotipo real (vetor) usado como fonte para todos os tamanhos de marca.
+const LOGO_SVG = fs.readFileSync(path.join(PUBLIC, 'logo.svg'), 'utf8');
 
-const iconWithPadding = (size) => `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${size}" height="${size}">
-  <rect width="512" height="512" rx="112" fill="#0B0B0D"/>
-  <g transform="translate(64 64) scale(6)">
-    <path d="M32 12.5 51 28v23.5H13V28Z" fill="#F5B800"/>
-    <path d="M23.5 44.5 40.5 27.5M23.5 27.5l17 17" stroke="#0B0B0D" stroke-width="4.2" stroke-linecap="round"/>
-  </g>
-</svg>`;
+const renderPng = (svg, w, h) => {
+  // Força o tamanho no SVG; o viewBox mantém a proporção e o conteúdo escala.
+  const modified = svg.replace(/width="794" height="463"/g, `width="${w}" height="${h}"`);
+  return Buffer.from(new Resvg(modified).render().asPng());
+};
+
+const sizes = [
+  { file: path.join(PUBLIC, 'favicon-32.png'), w: 32, h: 32 },
+  { file: path.join(PUBLIC, 'apple-touch-icon.png'), w: 180, h: 180 },
+  { file: path.join(PUBLIC, 'brand', 'logo-192.png'), w: 192, h: 192 },
+  { file: path.join(PUBLIC, 'brand', 'logo-512.png'), w: 512, h: 512 },
+];
 
 await mkdir(path.join(PUBLIC, 'brand'), { recursive: true });
 
-await writeFile(path.join(PUBLIC, 'favicon.svg'), `${mark(64).trim()}\n`);
+// favicon SVG vetorial (logo real, 64x64)
+const favSvg = LOGO_SVG.replace(/width="794" height="463"/g, 'width="64" height="64"');
+await writeFile(path.join(PUBLIC, 'favicon.svg'), `${favSvg.trim()}\n`);
 
-await sharp(Buffer.from(iconWithPadding(512)))
-  .png({ compressionLevel: 9 })
-  .toFile(path.join(PUBLIC, 'brand/logo-512.png'));
-
-await sharp(Buffer.from(iconWithPadding(512)))
-  .resize(192, 192)
-  .png({ compressionLevel: 9 })
-  .toFile(path.join(PUBLIC, 'brand/logo-192.png'));
-
-await sharp(Buffer.from(iconWithPadding(512)))
-  .resize(32, 32)
-  .png({ compressionLevel: 9 })
-  .toFile(path.join(PUBLIC, 'favicon-32.png'));
-
-await sharp(Buffer.from(iconWithPadding(512)))
-  .resize(180, 180)
-  .png({ compressionLevel: 9 })
-  .toFile(path.join(PUBLIC, 'apple-touch-icon.png'));
+// PNGs da marca a partir do logotipo real
+for (const { file, w, h } of sizes) {
+  const buf = renderPng(LOGO_SVG, w, h);
+  await writeFile(file, buf);
+  console.log(`OK ${path.relative(ROOT, file)} ${w}x${h} ${buf.length} bytes`);
+}
 
 const manifest = {
   name: 'O Meu Faz-Tudo — Reparações em Aveiro',
@@ -64,4 +57,4 @@ const manifest = {
 
 await writeFile(path.join(PUBLIC, 'site.webmanifest'), `${JSON.stringify(manifest, null, 2)}\n`);
 
-console.log('Ícones e manifest gerados.');
+console.log('Marca gerada a partir do logotipo real.');
