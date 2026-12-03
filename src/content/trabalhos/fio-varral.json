@@ -1,12 +1,12 @@
 {
-  "titulo": "Colocação de fio de varral e ponto elétrico",
-  "categoria": "eletricidade",
+  "titulo": "Colocação de varal para estender roupa",
+  "categoria": "montagens",
   "localidade": "Gafanha da Nazaré",
-  "descricao": "Instalação de ponto elétrico dedicado e fio de varral na zona de serviço, com canalização em tubo, disjuntor próprio e tomada protegida contra humidade.",
+  "descricao": "Instalação de varal resistente para estender roupa lavada, com fixação segura na parede e ponto de suporte devidamente preparado para uso diário, sem danificar a fachada.",
   "antes": "../../assets/images/before_colocando_fio_de_varral_01.jpg",
   "depois": "../../assets/images/after_colocando_fio_de_varral_02.jpg",
-  "altAntes": "Parede sem ponto elétrico para varral",
-  "altDepois": "Fio de varral e tomada instalados com proteção contra humidade",
+  "altAntes": "Parede sem varal para estender roupa",
+  "altDepois": "Varal instalado e pronto para uso na zona de serviço",
   "destaque": false,
-  "ordem": 5
+  "ordem": 6
 }

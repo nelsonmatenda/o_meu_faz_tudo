@@ -1,12 +1,12 @@
 {
-  "titulo": "Substituição de torneira e misturadora de cozinha",
+  "titulo": "Substituição de torneira",
   "categoria": "canalizacao",
   "localidade": "Ílhavo",
   "descricao": "Troca de torneira gotejante por misturadora monocomando em aço inoxidável, com flexíveis novos e vedação profissional, acabamento sem pingas.",
   "antes": "../../assets/images/before_substituindo_torneira_01.jpg",
   "depois": "../../assets/images/after_substituindo_torneira_02.jpg",
-  "altAntes": "Torneira de cozinha antiga com calcificação e goteira",
-  "altDepois": "Misturadora de cozinha nova em aço inox instalada sobre bancada",
+  "altAntes": "Torneira de wc antiga com calcificação e goteira",
+  "altDepois": "Misturadora de wc nova em aço inox instalada sobre bancada",
   "destaque": false,
-  "ordem": 2
+  "ordem": 3
 }
