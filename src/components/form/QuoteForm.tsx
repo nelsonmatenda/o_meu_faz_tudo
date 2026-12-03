@@ -13,7 +13,7 @@ import {
 } from '@/lib/validation';
 import { quoteWhatsAppUrl } from '@/lib/whatsapp';
 import { sanitizeInput, sanitizeQuoteDraft } from '@/lib/sanitize';
-import { geolocationErrorMessage, reverseGeocodeLocality } from '@/lib/geolocation';
+import { resolveGeolocationErrorMessage, reverseGeocodeLocality } from '@/lib/geolocation';
 import Field from './Field';
 import Steps from './Steps';
 import PhotoUploader from './PhotoUploader';
@@ -273,7 +273,10 @@ export default function QuoteForm({ services, localities }: Props) {
     }
 
     setLocating(true);
-    setGeoFeedback(null);
+    setGeoFeedback({
+      type: 'info',
+      text: 'A pedir permissão de localização no navegador…',
+    });
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -297,17 +300,18 @@ export default function QuoteForm({ services, localities }: Props) {
           text: `Localização sugerida: ${suggested}. Pode editar se necessário.`,
         });
       },
-      (error) => {
+      async (error) => {
+        const message = await resolveGeolocationErrorMessage(error.code);
         setLocating(false);
         setGeoFeedback({
           type: 'error',
-          text: geolocationErrorMessage(error.code),
+          text: message,
         });
       },
       {
         enableHighAccuracy: false,
-        timeout: 8000,
-        maximumAge: 300000,
+        timeout: 10000,
+        maximumAge: 0,
       },
     );
   };

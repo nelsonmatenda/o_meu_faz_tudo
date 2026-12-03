@@ -83,13 +83,29 @@ export async function reverseGeocodeLocality(lat: number, lon: number): Promise<
   return findNearestServedArea(lat, lon);
 }
 
-export function geolocationErrorMessage(code?: number): string {
-  switch (code) {
-    case 1:
-      return 'Permissão de localização recusada. Ative o acesso no navegador ou escreva a localidade manualmente.';
-    case 3:
-      return 'O pedido de localização expirou. Tente novamente ou escreva a localidade manualmente.';
-    default:
-      return 'Não foi possível determinar a localização atual. Escreva a sua localidade manualmente.';
+export async function resolveGeolocationErrorMessage(code?: number): Promise<string> {
+  if (code === 1) {
+    try {
+      if (typeof navigator !== 'undefined' && 'permissions' in navigator) {
+        const status = await navigator.permissions.query({ name: 'geolocation' });
+        if (status.state === 'denied') {
+          return 'O acesso à localização está bloqueado no navegador. Autorize a localização nas definições do site (barra de endereço) e tente novamente.';
+        }
+      }
+    } catch {
+      // Permissions API indisponível: prossegue com deteção padrão.
+    }
+
+    if (typeof window !== 'undefined' && window.self !== window.top) {
+      return 'O acesso à localização foi bloqueado pela janela incorporada. Abra a página num novo separador ou escreva a localidade manualmente.';
+    }
+
+    return 'Permissão de localização recusada. Ative o acesso no navegador ou escreva a localidade manualmente.';
   }
+
+  if (code === 3) {
+    return 'O pedido de localização expirou. Tente novamente ou escreva a localidade manualmente.';
+  }
+
+  return 'Não foi possível determinar a localização atual. Escreva a sua localidade manualmente.';
 }
