@@ -1,4 +1,5 @@
 import type { QuoteDraft } from '@/types/orcamento';
+import { DEFAULT_PHONE_CODE } from '@/data/phoneCodes';
 
 export interface SanitizeOptions {
   multiline?: boolean;
@@ -37,6 +38,15 @@ export function sanitizeInput(value: unknown, options: SanitizeOptions = {}): st
   return cleaned;
 }
 
+export function sanitizeCountryCode(value: unknown): string {
+  if (typeof value !== 'string') return DEFAULT_PHONE_CODE;
+  const trimmed = sanitizeInput(value, { maxLength: 10 }).replace(/^00/, '+');
+  if (!trimmed) return '';
+  const digits = trimmed.replace(/\D/g, '').slice(0, 4);
+  if (!digits) return trimmed.startsWith('+') ? '+' : '';
+  return `+${digits}`;
+}
+
 export function sanitizeQuoteDraft(draft: Partial<QuoteDraft>): QuoteDraft {
   return {
     servico: sanitizeInput(draft.servico, { maxLength: 100 }),
@@ -44,7 +54,8 @@ export function sanitizeQuoteDraft(draft: Partial<QuoteDraft>): QuoteDraft {
     descricao: sanitizeInput(draft.descricao, { multiline: true, maxLength: 1200 }),
     urgente: Boolean(draft.urgente),
     nome: sanitizeInput(draft.nome, { maxLength: 100 }),
-    telemovel: sanitizeInput(draft.telemovel, { maxLength: 20 }),
+    indicador: sanitizeCountryCode(draft.indicador),
+    telemovel: sanitizeInput(draft.telemovel, { maxLength: 25 }),
     consentimento: Boolean(draft.consentimento),
   };
 }

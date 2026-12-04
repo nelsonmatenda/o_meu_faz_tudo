@@ -12,7 +12,7 @@ export default function Summary({ draft, photoCount }: Props) {
     ['Urgência', draft.urgente ? 'Sim, situação urgente' : 'Não'],
     ['Fotografias', photoCount ? `${photoCount} fotografia(s)` : 'Sem fotografias'],
     ['Nome', draft.nome || 'Não indicado'],
-    ['Telemóvel', draft.telemovel || 'Não indicado'],
+    ['Telemóvel', draft.telemovel ? `${draft.indicador || '+351'} ${draft.telemovel}` : 'Não indicado'],
   ];
 
   return (

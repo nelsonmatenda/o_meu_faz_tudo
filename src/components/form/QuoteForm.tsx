@@ -3,7 +3,9 @@ import type { PhotoItem, QuoteDraft, SubmitState } from '@/types/orcamento';
 import { MAX_FILE_BYTES, MAX_PHOTOS, compressImage, uploadPhoto } from '@/lib/cloudinary';
 import { submitLead } from '@/lib/web3forms';
 import {
+  formatCountryCodeInput,
   formatPhone,
+  normalizeCountryCode,
   normalizePhone,
   validateAll,
   validateField,
@@ -13,7 +15,13 @@ import {
 } from '@/lib/validation';
 import { quoteWhatsAppUrl } from '@/lib/whatsapp';
 import { sanitizeInput, sanitizeQuoteDraft } from '@/lib/sanitize';
+import {
+  DEFAULT_PHONE_CODE,
+  isPresetPhoneCode,
+  splitInternationalPhone,
+} from '@/data/phoneCodes';
 import { resolveGeolocationErrorMessage, reverseGeocodeLocality } from '@/lib/geolocation';
+import CountryCodeField from './CountryCodeField';
 import Field from './Field';
 import Steps from './Steps';
 import PhotoUploader from './PhotoUploader';
@@ -35,6 +43,7 @@ const emptyDraft: QuoteDraft = {
   descricao: '',
   urgente: false,
   nome: '',
+  indicador: DEFAULT_PHONE_CODE,
   telemovel: '',
   consentimento: false,
 };
@@ -48,6 +57,7 @@ const fieldMeta: { key: keyof QuoteDraft; label: string; step: number }[] = [
   { key: 'localidade', label: 'Localidade ou freguesia', step: 2 },
   { key: 'descricao', label: 'Descrição da situação', step: 2 },
   { key: 'nome', label: 'Nome', step: 3 },
+  { key: 'indicador', label: 'Indicador do país', step: 3 },
   { key: 'telemovel', label: 'Telemóvel / WhatsApp', step: 3 },
   { key: 'consentimento', label: 'Política de Privacidade', step: 3 },
 ];
@@ -64,9 +74,16 @@ export default function QuoteForm({ services, localities }: Props) {
   const [submit, setSubmit] = useState<SubmitState>({ status: 'idle' });
   const [locating, setLocating] = useState(false);
   const [geoFeedback, setGeoFeedback] = useState<{ type: 'info' | 'error'; text: string } | null>(null);
+  const [customIndicador, setCustomIndicador] = useState(false);
+  const [focusCustomSignal, setFocusCustomSignal] = useState(0);
   const [toast, setToast] = useState<{ title: string; description: string; variant?: 'whatsapp' | 'gold' } | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef<QuoteDraft>(emptyDraft);
+  const customIndicadorRef = useRef(false);
   const restored = useRef(false);
+
+  draftRef.current = draft;
+  customIndicadorRef.current = customIndicador;
 
   useEffect(() => {
     if (!restored.current) {
@@ -126,6 +143,10 @@ export default function QuoteForm({ services, localities }: Props) {
         restoredStep = 2;
       }
 
+      if (initialDraft.indicador && !isPresetPhoneCode(initialDraft.indicador)) {
+        setCustomIndicador(true);
+      }
+
       setDraft(initialDraft);
       setStep(restoredStep);
       return;
@@ -137,6 +158,7 @@ export default function QuoteForm({ services, localities }: Props) {
       !draft.descricao &&
       !draft.urgente &&
       !draft.nome &&
+      draft.indicador === DEFAULT_PHONE_CODE &&
       !draft.telemovel &&
       !draft.consentimento &&
       step === 1;
@@ -153,9 +175,14 @@ export default function QuoteForm({ services, localities }: Props) {
     }
   }, [draft, step]);
 
-  const update = <K extends keyof QuoteDraft>(key: K, value: QuoteDraft[K]) => {
-    const next = { ...draft, [key]: value };
+  const commitDraft = (next: QuoteDraft) => {
+    draftRef.current = next;
     setDraft(next);
+  };
+
+  const update = <K extends keyof QuoteDraft>(key: K, value: QuoteDraft[K]) => {
+    const next = { ...draftRef.current, [key]: value };
+    commitDraft(next);
     if (touched[key] || errors[key]) {
       const fieldError = validateField(key, next);
       setErrors((previous) => ({ ...previous, [key]: fieldError }));
@@ -170,16 +197,100 @@ export default function QuoteForm({ services, localities }: Props) {
 
   const handleBlur = <K extends keyof QuoteDraft>(key: K) => {
     setTouched((previous) => ({ ...previous, [key]: true }));
-    let nextDraft = draft;
+    let nextDraft = draftRef.current;
     if (key === 'nome') {
-      const sanitizedName = sanitizeInput(draft.nome, { maxLength: 100 });
-      if (sanitizedName !== draft.nome) {
-        nextDraft = { ...draft, nome: sanitizedName };
-        setDraft(nextDraft);
+      const sanitizedName = sanitizeInput(nextDraft.nome, { maxLength: 100 });
+      if (sanitizedName !== nextDraft.nome) {
+        nextDraft = { ...nextDraft, nome: sanitizedName };
+        commitDraft(nextDraft);
       }
     }
     const fieldError = validateField(key, nextDraft);
     setErrors((previous) => ({ ...previous, [key]: fieldError }));
+  };
+
+  const enterCustomCountryCode = () => {
+    customIndicadorRef.current = true;
+    setCustomIndicador(true);
+    commitDraft({ ...draftRef.current, indicador: '+' });
+    setTouched((previous) => ({ ...previous, indicador: false }));
+    setErrors((previous) => ({ ...previous, indicador: undefined }));
+    setFocusCustomSignal((count) => count + 1);
+  };
+
+  const handleCountryCodeSelect = (value: string) => {
+    const isCustom = !isPresetPhoneCode(value);
+    customIndicadorRef.current = isCustom;
+    setCustomIndicador(isCustom);
+    const current = draftRef.current;
+    const formattedPhone = current.telemovel ? formatPhone(current.telemovel, value) : '';
+    const next = { ...current, indicador: value, telemovel: formattedPhone };
+    commitDraft(next);
+    setErrors((previous) => ({
+      ...previous,
+      indicador: undefined,
+      telemovel:
+        touched.telemovel || previous.telemovel ? validateField('telemovel', next) : previous.telemovel,
+    }));
+    if (submit.status === 'erro') setSubmit({ status: 'idle' });
+  };
+
+  const handleCustomCodeInput = (raw: string) => {
+    const formattedCode = formatCountryCodeInput(raw);
+    const next = { ...draftRef.current, indicador: formattedCode };
+    commitDraft(next);
+    if (touched.indicador || errors.indicador || touched.telemovel || errors.telemovel) {
+      setErrors((previous) => ({
+        ...previous,
+        indicador: validateField('indicador', next),
+        telemovel:
+          touched.telemovel || previous.telemovel ? validateField('telemovel', next) : previous.telemovel,
+      }));
+    }
+    if (submit.status === 'erro') setSubmit({ status: 'idle' });
+  };
+
+  const handleCustomCodeBlur = () => {
+    if (!customIndicadorRef.current) return;
+    setTouched((previous) => ({ ...previous, indicador: true }));
+    const current = draftRef.current;
+    const normalized = normalizeCountryCode(current.indicador);
+    const nextCode = normalized || (current.indicador.includes('+') ? '+' : '');
+    const formattedPhone =
+      nextCode.length > 1 && current.telemovel ? formatPhone(current.telemovel, nextCode) : current.telemovel;
+    const next = { ...current, indicador: nextCode, telemovel: formattedPhone };
+    commitDraft(next);
+    setErrors((previous) => ({
+      ...previous,
+      indicador: validateField('indicador', next),
+      telemovel:
+        touched.telemovel || previous.telemovel ? validateField('telemovel', next) : previous.telemovel,
+    }));
+  };
+
+  const handlePhoneInput = (raw: string) => {
+    const split = splitInternationalPhone(raw);
+    if (split) {
+      const formattedNational = formatPhone(split.national, split.code);
+      const next = { ...draftRef.current, indicador: split.code, telemovel: formattedNational };
+      const isCustom = !isPresetPhoneCode(split.code);
+      customIndicadorRef.current = isCustom;
+      setCustomIndicador(isCustom);
+      commitDraft(next);
+      setErrors((previous) => ({
+        ...previous,
+        indicador:
+          touched.indicador || previous.indicador ? validateField('indicador', next) : undefined,
+        telemovel:
+          touched.telemovel || previous.telemovel
+            ? validateField('telemovel', next)
+            : previous.telemovel,
+      }));
+      if (submit.status === 'erro') setSubmit({ status: 'idle' });
+      return;
+    }
+
+    update('telemovel', formatPhone(raw, draftRef.current.indicador));
   };
 
   const focusFirstError = (nextErrors: QuoteErrors) => {
@@ -233,6 +344,7 @@ export default function QuoteForm({ services, localities }: Props) {
         localidade: false,
         descricao: false,
         nome: false,
+        indicador: false,
         telemovel: false,
         consentimento: false,
       }));
@@ -252,6 +364,7 @@ export default function QuoteForm({ services, localities }: Props) {
         localidade: false,
         descricao: false,
         nome: false,
+        indicador: false,
         telemovel: false,
         consentimento: false,
       }));
@@ -322,6 +435,7 @@ export default function QuoteForm({ services, localities }: Props) {
       draft.descricao ||
       draft.urgente ||
       draft.nome ||
+      draft.indicador !== DEFAULT_PHONE_CODE ||
       draft.telemovel ||
       draft.consentimento ||
       photos.length > 0 ||
@@ -339,6 +453,7 @@ export default function QuoteForm({ services, localities }: Props) {
     }
 
     setDraft({ ...emptyDraft });
+    setCustomIndicador(false);
     setPhotos([]);
     setPhotoError('');
     setErrors({});
@@ -432,6 +547,7 @@ export default function QuoteForm({ services, localities }: Props) {
         localidade: true,
         descricao: true,
         nome: true,
+        indicador: true,
         telemovel: true,
         consentimento: true,
       });
@@ -493,7 +609,7 @@ export default function QuoteForm({ services, localities }: Props) {
       const cleanDraft = sanitizeQuoteDraft(draft);
       await submitLead({
         ...cleanDraft,
-        telemovel: normalizePhone(cleanDraft.telemovel),
+        telemovel: normalizePhone(cleanDraft.telemovel, cleanDraft.indicador),
         fotos: urls,
         pagina: window.location.pathname,
         fotosFalhadas: failed,
@@ -528,6 +644,7 @@ export default function QuoteForm({ services, localities }: Props) {
         localidade: true,
         descricao: true,
         nome: true,
+        ...(nextErrors.indicador ? { indicador: true } : {}),
         ...(nextErrors.telemovel ? { telemovel: true } : {}),
       }));
       setErrors((previous) => ({ ...previous, ...nextErrors }));
@@ -879,57 +996,65 @@ export default function QuoteForm({ services, localities }: Props) {
 
         {step === 3 && (
           <div class="space-y-6">
-            <div class="grid gap-5 sm:grid-cols-2">
-              <Field
-                id="nome"
-                label="Nome"
-                required
-                error={errors.nome}
-                tooltip="Indique pelo menos o primeiro e último nome usando apenas letras (mínimo 2 caracteres). Será usado para identificar o seu pedido."
-              >
-                <input
+            <div class="grid gap-5 md:grid-cols-12">
+              <div class="md:col-span-5">
+                <Field
                   id="nome"
-                  name="nome"
-                  type="text"
+                  label="Nome"
                   required
-                  minLength={2}
-                  maxLength={100}
-                  autoComplete="name"
-                  placeholder="Ex.: João Silva (primeiro e último nome)"
-                  value={draft.nome}
-                  onInput={(event) => update('nome', event.currentTarget.value)}
-                  onBlur={() => handleBlur('nome')}
-                  aria-invalid={Boolean(errors.nome)}
-                  aria-describedby={errors.nome ? 'nome-error' : undefined}
-                  class={[inputBase, errors.nome ? inputErrorClass : ''].join(' ')}
-                />
-              </Field>
+                  error={errors.nome}
+                  tooltip="Indique pelo menos o primeiro e último nome usando apenas letras (mínimo 2 caracteres). Será usado para identificar o seu pedido."
+                >
+                  <input
+                    id="nome"
+                    name="nome"
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
+                    placeholder="Ex.: João Silva"
+                    value={draft.nome}
+                    onInput={(event) => update('nome', event.currentTarget.value)}
+                    onBlur={() => handleBlur('nome')}
+                    aria-invalid={Boolean(errors.nome)}
+                    aria-describedby={errors.nome ? 'nome-error' : undefined}
+                    class={[inputBase, errors.nome ? inputErrorClass : ''].join(' ')}
+                  />
+                </Field>
+              </div>
 
-              <Field
-                id="telemovel"
-                label="Telemóvel / WhatsApp"
-                required
-                error={errors.telemovel}
-                hint="Usamos este contacto apenas para responder ao pedido."
-                tooltip="Introduza um número português válido com 9 dígitos começado por 9 (telemóvel) ou 2 (rede fixa). Os espaços são formatados automaticamente."
-              >
-                <input
-                  id="telemovel"
-                  name="telemovel"
-                  type="tel"
-                  required
-                  inputMode="tel"
-                  autoComplete="tel"
-                  maxLength={15}
-                  placeholder="Ex.: 912 345 678 (9 dígitos nacionais)"
-                  value={draft.telemovel}
-                  onInput={(event) => update('telemovel', formatPhone(event.currentTarget.value))}
-                  onBlur={() => handleBlur('telemovel')}
-                  aria-invalid={Boolean(errors.telemovel)}
-                  aria-describedby={errors.telemovel ? 'telemovel-error' : 'telemovel-hint'}
-                  class={[inputBase, errors.telemovel ? inputErrorClass : ''].join(' ')}
-                />
-              </Field>
+              <div class="md:col-span-7">
+                {(() => {
+                  const combinedError = errors.indicador || errors.telemovel;
+                  return (
+                    <Field
+                      id="telemovel"
+                      label="Telemóvel / WhatsApp"
+                      required
+                      error={combinedError}
+                      hint="Escolha o indicador do país (aceita números portugueses e estrangeiros)."
+                      tooltip="Selecione o indicador do país (ex.: +351 Portugal, +55 Brasil, +44 Reino Unido) ou escolha «Outro indicador internacional» para introduzir qualquer indicativo, e escreva o número sem repetir o código do país."
+                    >
+                      <CountryCodeField
+                        indicador={draft.indicador}
+                        telemovel={draft.telemovel}
+                        customMode={customIndicador}
+                        hasIndicadorError={Boolean(errors.indicador)}
+                        hasPhoneError={Boolean(errors.telemovel)}
+                        describedBy={combinedError ? 'telemovel-error' : 'telemovel-hint'}
+                        focusCustomSignal={focusCustomSignal}
+                        onSelectCode={handleCountryCodeSelect}
+                        onEnterCustomMode={enterCustomCountryCode}
+                        onCustomCodeInput={handleCustomCodeInput}
+                        onCustomCodeBlur={handleCustomCodeBlur}
+                        onPhoneInput={handlePhoneInput}
+                        onPhoneBlur={() => handleBlur('telemovel')}
+                      />
+                    </Field>
+                  );
+                })()}
+              </div>
             </div>
 
             <label

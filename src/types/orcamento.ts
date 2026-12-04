@@ -4,6 +4,7 @@ export type QuoteDraft = {
   descricao: string;
   urgente: boolean;
   nome: string;
+  indicador: string;
   telemovel: string;
   consentimento: boolean;
 };

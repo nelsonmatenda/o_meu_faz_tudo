@@ -21,6 +21,7 @@ export function quoteWhatsAppMessage(draft: Partial<QuoteDraft>): string {
     clean.localidade ? `Localidade: ${clean.localidade}` : '',
     clean.descricao ? `Descrição: ${clean.descricao.slice(0, 700)}` : '',
     clean.nome ? `Nome: ${clean.nome}` : '',
+    clean.telemovel ? `Contacto: ${clean.indicador || '+351'} ${clean.telemovel}` : '',
     clean.urgente ? 'Situação urgente: sim' : '',
     'Envio as fotografias nesta conversa.',
   ].filter(Boolean);
