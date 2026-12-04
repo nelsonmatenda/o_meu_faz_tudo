@@ -1,5 +1,5 @@
 ---
-import { locations } from '@/data/locations';
+import { distantLocations, localLocations } from '@/data/locations';
 import { site } from '@/data/site';
 import CoverageMap from '@/components/interactive/CoverageMap.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -12,22 +12,46 @@ import Icon from '@/components/ui/Icon.astro';
       <SectionHeading
         title="Perto de si, em Aveiro"
         accent="e arredores"
-        description="Trabalhamos a partir de Aveiro num raio aproximado de 30 km. Escolha a sua localidade abaixo para iniciar o orçamento diretamente."
+        description="Trabalhamos a partir de Aveiro num raio aproximado de 30 km e também noutras cidades de Portugal mediante orçamento. Escolha a sua localidade para iniciar."
       />
 
-      <ul class="mt-8 flex flex-wrap gap-2">
-        {locations.map((location) => (
-          <li>
-            <a
-              href={`/orcamento/?localidade=${encodeURIComponent(location.name)}`}
-              class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-ink-850 px-3 py-2 text-xs font-medium text-silver-200 transition hover:border-gold-500/60 hover:bg-ink-800 hover:text-gold-300"
-            >
-              <Icon name="map-pin" size={13} class="text-gold-400" />
-              {location.name}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="mt-8">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">
+          Zona base · raio aproximado de {site.radiusKm} km
+        </p>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {localLocations.map((location) => (
+            <li>
+              <a
+                href={`/orcamento/?localidade=${encodeURIComponent(location.name)}`}
+                class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-ink-850 px-3 py-2 text-xs font-medium text-silver-200 transition hover:border-gold-500/60 hover:bg-ink-800 hover:text-gold-300"
+              >
+                <Icon name="map-pin" size={13} class="text-gold-400" />
+                {location.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="mt-6 border-t border-white/10 pt-5">
+        <p class="text-xs font-medium text-silver-400">
+          Outras cidades de Portugal <span aria-hidden="true">·</span> sob orçamento de deslocação
+        </p>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {distantLocations.map((location) => (
+            <li>
+              <a
+                href={`/orcamento/?localidade=${encodeURIComponent(location.name)}`}
+                class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-900 px-3 py-1.5 text-xs font-medium text-silver-300 transition hover:border-gold-500/45 hover:bg-ink-850 hover:text-gold-300"
+              >
+                <Icon name="map-pin" size={12} class="text-silver-400" />
+                {location.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
         <a href="/orcamento/" class="btn btn-gold" data-cta="cobertura-orcamento">
@@ -40,8 +64,8 @@ import Icon from '@/components/ui/Icon.astro';
       </div>
 
       <p class="mt-6 text-xs leading-relaxed text-silver-400">
-        {site.emergency} para situações que não podem esperar. Fora do horário normal, a
-        intervenção está sujeita a confirmação de disponibilidade.
+        {site.emergency} para situações que não podem esperar. Fora do horário normal ou para zonas
+        mais distantes, a deslocação e disponibilidade são confirmadas no orçamento.
       </p>
     </div>
 

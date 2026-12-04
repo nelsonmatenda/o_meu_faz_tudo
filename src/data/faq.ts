@@ -1,8 +1,8 @@
 export const faq = [
   {
-    pergunta: 'A que zonas de Aveiro prestam assistência?',
+    pergunta: 'A que zonas prestam assistência?',
     resposta:
-      'Prestamos assistência em Aveiro, Ílhavo, Gafanha da Nazaré, Vagos, Praia da Vagueira, Oliveira do Bairro e restantes concelhos num raio aproximado de 30 km. Indique a localidade no pedido de orçamento para confirmarmos a deslocação.',
+      'A nossa base fica em Aveiro e atuamos com rapidez em Ílhavo, Gafanha da Nazaré, Vagos, Praia da Vagueira, Oliveira do Bairro e arredores num raio aproximado de 30 km. Também realizamos trabalhos noutras cidades principais de Portugal (como Porto, Coimbra, Viseu, Leiria ou Lisboa) mediante orçamento prévio de deslocação.',
   },
   {
     pergunta: 'O orçamento tem custos?',

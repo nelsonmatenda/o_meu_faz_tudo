@@ -4,7 +4,7 @@ import QuoteForm from '@/components/form/QuoteForm';
 import Icon from '@/components/ui/Icon.astro';
 import Faq from '@/components/sections/Faq.astro';
 import { services } from '@/data/services';
-import { servedAreas } from '@/data/locations';
+import { allServedAreas } from '@/data/locations';
 import { site } from '@/data/site';
 import { generalWhatsApp } from '@/lib/whatsapp';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
@@ -51,7 +51,7 @@ const formServices = services.map(({ slug, titulo, icon }) => ({ slug, titulo, i
 >
   <section class="section bg-ink-950">
     <div class="wrap grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
-      <QuoteForm client:load services={formServices} localities={servedAreas} />
+      <QuoteForm client:load services={formServices} localities={allServedAreas} />
 
       <aside class="space-y-4 lg:sticky lg:top-24">
         <div class="card p-6">

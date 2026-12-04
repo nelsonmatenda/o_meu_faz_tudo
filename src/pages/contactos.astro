@@ -4,7 +4,7 @@ import MapFacade from '@/components/interactive/MapFacade.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/data/site';
-import { locations } from '@/data/locations';
+import { distantLocations, localLocations } from '@/data/locations';
 import { generalWhatsApp } from '@/lib/whatsapp';
 import { breadcrumbSchema } from '@/lib/seo';
 
@@ -112,9 +112,11 @@ const breadcrumbs = [
 
         <div class="mt-8">
           <h2 class="text-h3 text-white">Onde estamos presentes</h2>
-          <p class="mt-2 text-sm text-silver-400">Selecione a sua localidade para pedir orçamento diretamente:</p>
+          <p class="mt-2 text-sm text-silver-400">
+            Zona base num raio de {site.radiusKm} km a partir de Aveiro. Selecione a sua localidade para pedir orçamento:
+          </p>
           <ul class="mt-4 grid grid-cols-2 gap-2">
-            {locations.map((location) => (
+            {localLocations.map((location) => (
               <li>
                 <a
                   href={`/orcamento/?localidade=${encodeURIComponent(location.name)}`}
@@ -126,6 +128,26 @@ const breadcrumbs = [
               </li>
             ))}
           </ul>
+
+          <div class="mt-6 border-t border-white/10 pt-5">
+            <p class="text-xs font-medium text-silver-400">
+              Outras cidades de Portugal <span aria-hidden="true">·</span> mediante orçamento de deslocação
+            </p>
+            <ul class="mt-3 grid grid-cols-2 gap-2">
+              {distantLocations.map((location) => (
+                <li>
+                  <a
+                    href={`/orcamento/?localidade=${encodeURIComponent(location.name)}`}
+                    class="flex items-center gap-2 rounded-lg border border-white/10 bg-ink-900/70 px-3 py-2 text-sm text-silver-300 transition hover:border-gold-500/45 hover:text-gold-300"
+                  >
+                    <Icon name="map-pin" size={12} class="shrink-0 text-silver-400" />
+                    {location.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <p class="mt-4 text-xs leading-relaxed text-silver-400">
             Não encontra a sua localidade? Indique-a no pedido de orçamento. Confirmamos a cobertura
             e a eventual deslocação antes de qualquer compromisso.
