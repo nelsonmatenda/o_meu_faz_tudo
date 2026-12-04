@@ -1,5 +1,6 @@
 export const MAX_PHOTOS = 4;
-export const MAX_FILE_BYTES = 8 * 1024 * 1024;
+export const MAX_FILE_MB = 5;
+export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 export const TARGET_EDGE = 1600;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

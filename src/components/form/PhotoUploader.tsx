@@ -1,5 +1,5 @@
 import type { PhotoItem } from '@/types/orcamento';
-import { MAX_PHOTOS } from '@/lib/cloudinary';
+import { MAX_FILE_MB, MAX_PHOTOS } from '@/lib/cloudinary';
 
 interface Props {
   photos: PhotoItem[];
@@ -36,7 +36,7 @@ export default function PhotoUploader({ photos, onAdd, onRemove }: Props) {
           </svg>
         </span>
         <span class="text-sm font-semibold text-white">Adicionar fotografias</span>
-        <span class="text-xs text-silver-500">JPG, PNG, WebP ou HEIC · máximo 8 MB por ficheiro</span>
+        <span class="text-xs text-silver-500">JPG, PNG, WebP ou HEIC · máximo {MAX_FILE_MB} MB por ficheiro</span>
         <input
           id="fotos"
           type="file"

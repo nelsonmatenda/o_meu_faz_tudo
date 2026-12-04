@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PhotoItem, QuoteDraft, SubmitState } from '@/types/orcamento';
-import { MAX_FILE_BYTES, MAX_PHOTOS, compressImage, uploadPhoto } from '@/lib/cloudinary';
+import { MAX_FILE_BYTES, MAX_FILE_MB, MAX_PHOTOS, compressImage, uploadPhoto } from '@/lib/cloudinary';
 import { submitLead } from '@/lib/web3forms';
 import {
   formatCountryCodeInput,
@@ -518,7 +518,7 @@ export default function QuoteForm({ services, localities }: Props) {
     if (accepted.length > 0) setPhotos((previous) => [...previous, ...accepted]);
     if (rejected > 0) {
       setPhotoError(
-        'Algumas fotografias não foram adicionadas. Verifique o formato e o tamanho máximo de 8 MB por ficheiro.',
+        `Algumas fotografias não foram adicionadas. Verifique o formato e o tamanho máximo de ${MAX_FILE_MB} MB por ficheiro.`,
       );
     }
   };
